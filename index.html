@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Felipe Borda — Ginecólogo Laparoscopista | Cali, Colombia</title>
+<meta name="description" content="Dr. Felipe Borda, ginecólogo laparoscopista en Cali. Especialista en cirugía ginecológica mínimamente invasiva, salud del piso pélvico e incontinencia urinaria.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141414;
+    --ink-soft:#5a5a5a;
+    --paper:#ffffff;
+    --mist:#f6f4f3;
+    --line:#e8e4e2;
+    --rose:#f2d7dc;
+    --rose-deep:#d9a1ad;
+    --serif:'Fraunces', Georgia, serif;
+    --sans:'Inter', -apple-system, sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 6vw;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease;
+  }
+  nav.scrolled{border-color:var(--line)}
+  .brand{font-family:var(--serif);font-size:1.15rem;font-weight:500;letter-spacing:.02em}
+  .brand em{font-style:normal;color:var(--rose-deep)}
+  .nav-links{display:flex;gap:36px;align-items:center;font-size:.82rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+  .nav-links a{color:var(--ink-soft);transition:color .25s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-ig{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 20px;border:1px solid var(--ink);border-radius:100px;
+    color:var(--ink)!important;transition:background .25s,color .25s!important;
+  }
+  .nav-ig:hover{background:var(--ink);color:#fff!important}
+  .nav-ig svg{width:15px;height:15px}
+
+  /* ---------- HERO / SECCIÓN 1 ---------- */
+  .hero{
+    min-height:100vh;
+    display:grid;grid-template-columns:1.05fr .95fr;gap:5vw;
+    align-items:center;
+    padding:130px 6vw 70px;
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;right:-12vw;top:-14vh;
+    width:44vw;height:44vw;border-radius:50%;
+    background:radial-gradient(circle, var(--rose) 0%, rgba(242,215,220,0) 68%);
+    opacity:.75;pointer-events:none;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:12px;
+    font-size:.74rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--rose-deep);margin-bottom:26px;
+  }
+  .eyebrow::before{content:'';width:38px;height:1px;background:var(--rose-deep)}
+  h1{
+    font-family:var(--serif);font-weight:300;
+    font-size:clamp(2.6rem, 5.6vw, 4.6rem);
+    line-height:1.06;letter-spacing:-.015em;margin-bottom:22px;
+  }
+  h1 strong{font-weight:500}
+  .hero-sub{
+    font-size:clamp(1rem, 1.35vw, 1.18rem);
+    color:var(--ink-soft);max-width:46ch;margin-bottom:38px;font-weight:300;
+  }
+  .hero-sub b{color:var(--ink);font-weight:500}
+  .cta-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:56px}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 32px;border-radius:100px;
+    font-size:.88rem;font-weight:500;letter-spacing:.03em;
+    transition:transform .25s ease, box-shadow .25s ease, background .25s;
+  }
+  .btn svg{width:16px;height:16px}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,20,20,.18)}
+  .btn-ghost{border:1px solid var(--line);color:var(--ink);background:#fff}
+  .btn-ghost:hover{border-color:var(--rose-deep);color:var(--rose-deep);transform:translateY(-2px)}
+  .hero-facts{display:flex;gap:44px;flex-wrap:wrap}
+  .fact small{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;font-weight:500}
+  .fact span{font-family:var(--serif);font-size:1.45rem;font-weight:400}
+
+  .hero-visual{position:relative;justify-self:end;width:min(430px,100%)}
+  .hero-visual .frame{
+    position:relative;border-radius:230px 230px 18px 18px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(20,20,20,.16);
+  }
+  .hero-visual img{width:100%;height:auto;transform:scale(1.02)}
+  .hero-visual::after{
+    content:'';position:absolute;inset:-16px -16px auto auto;
+    width:100%;height:100%;
+    border:1px solid var(--rose-deep);border-radius:240px 240px 22px 22px;
+    z-index:-1;opacity:.5;
+  }
+  .badge-float{
+    position:absolute;left:-34px;bottom:42px;
+    background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:14px 20px;box-shadow:0 16px 40px rgba(20,20,20,.10);
+    display:flex;align-items:center;gap:12px;
+  }
+  .badge-float .dot{width:38px;height:38px;border-radius:50%;background:var(--rose);display:grid;place-items:center}
+  .badge-float .dot svg{width:18px;height:18px;stroke:var(--rose-deep)}
+  .badge-float p{font-size:.8rem;font-weight:600;line-height:1.3}
+  .badge-float p small{display:block;font-weight:400;color:var(--ink-soft);font-size:.72rem}
+
+  /* ---------- SECCIÓN 2 ---------- */
+  .section2{background:var(--mist);padding:110px 6vw 90px}
+  .s2-head{max-width:900px;margin:0 auto 70px;text-align:center}
+  h2{
+    font-family:var(--serif);font-weight:300;
+    font-size:clamp(2rem, 3.8vw, 3.2rem);
+    line-height:1.12;letter-spacing:-.01em;margin-bottom:18px;
+  }
+  h2 em{font-style:italic;color:var(--rose-deep)}
+  .s2-head p{color:var(--ink-soft);font-weight:300;max-width:62ch;margin:0 auto}
+
+  .s2-grid{
+    display:grid;grid-template-columns:.92fr 1.08fr;gap:5vw;
+    max-width:1180px;margin:0 auto;align-items:center;
+  }
+  .s2-visual{position:relative}
+  .s2-visual .frame{border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(20,20,20,.18)}
+  .s2-visual img{width:100%;height:auto}
+  .s2-quote{
+    position:absolute;right:-22px;bottom:-26px;max-width:270px;
+    background:var(--ink);color:#fff;border-radius:16px;
+    padding:20px 24px;font-family:var(--serif);font-weight:300;
+    font-size:.95rem;line-height:1.5;
+  }
+  .s2-quote span{color:var(--rose)}
+
+  .service{
+    display:flex;gap:18px;padding:22px 0;border-bottom:1px solid var(--line);
+    align-items:flex-start;
+  }
+  .service:first-child{border-top:1px solid var(--line)}
+  .service .n{
+    font-family:var(--serif);font-size:.85rem;color:var(--rose-deep);
+    padding-top:3px;min-width:28px;
+  }
+  .service h3{font-size:1rem;font-weight:600;margin-bottom:3px}
+  .service p{font-size:.88rem;color:var(--ink-soft);font-weight:300}
+
+  .clinics{
+    max-width:1180px;margin:80px auto 0;padding-top:46px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;justify-content:center;
+  }
+  .clinics small{
+    width:100%;text-align:center;font-size:.72rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:8px;
+  }
+  .clinics span{font-family:var(--serif);font-size:1.02rem;color:var(--ink-soft);white-space:nowrap}
+  .clinics span::before{content:'· ';color:var(--rose-deep)}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:70px 6vw 46px;text-align:center}
+  footer .f-brand{font-family:var(--serif);font-size:1.6rem;font-weight:400;margin-bottom:10px}
+  footer .f-tag{color:var(--ink-soft);font-size:.9rem;font-weight:300;margin-bottom:28px}
+  .f-actions{display:flex;gap:14px;justify-content:center;margin-bottom:36px;flex-wrap:wrap}
+  footer .legal{font-size:.75rem;color:#9a9a9a;border-top:1px solid var(--line);padding-top:26px;max-width:720px;margin:0 auto}
+
+  /* ---------- ANIMACIONES ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease, transform .8s ease}
+  .reveal.visible{opacity:1;transform:none}
+  .d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 960px){
+    .nav-links a.link-item{display:none}
+    .hero{grid-template-columns:1fr;padding-top:112px;text-align:left;min-height:auto}
+    .hero-visual{justify-self:center;width:min(360px,88%);margin-top:14px}
+    .badge-float{left:-10px}
+    .s2-grid{grid-template-columns:1fr}
+    .s2-quote{position:static;margin:18px auto 0;max-width:100%}
+    .hero-facts{gap:28px}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="brand">Dr. Felipe <em>Borda</em></div>
+  <div class="nav-links">
+    <a class="link-item" href="#inicio">El doctor</a>
+    <a class="link-item" href="#laparoscopia">Laparoscopia</a>
+    <a class="nav-ig" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener" aria-label="Instagram del Dr. Felipe Borda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+      Instagram
+    </a>
+  </div>
+</nav>
+
+<!-- ==================== SECCIÓN 1 · EL DOCTOR ==================== -->
+<header class="hero" id="inicio">
+  <div>
+    <span class="eyebrow reveal">Ginecología · Laparoscopia · Cali</span>
+    <h1 class="reveal d1">Cuidar tu salud,<br><strong>con precisión</strong> y<br>mínima invasión.</h1>
+    <p class="hero-sub reveal d2">Soy el <b>Dr. Felipe Borda</b>, ginecólogo laparoscopista. Acompaño a cada mujer con diagnósticos oportunos —con <b>ecografía en consulta</b>— y cirugías mínimamente invasivas que priorizan tu bienestar, tu tiempo y tu tranquilidad.</p>
+    <div class="cta-row reveal d3">
+      <a class="btn btn-dark" href="https://wa.me/573174018719" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.3Z"/></svg>
+        Agenda tu cita
+      </a>
+      <a class="btn btn-ghost" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+        @drfelipebordagineco
+      </a>
+    </div>
+    <div class="hero-facts reveal d3">
+      <div class="fact"><span>Mínimamente</span><small>invasiva</small></div>
+      <div class="fact"><span>Ecografía</span><small>en consulta</small></div>
+      <div class="fact"><span>5 clínicas</span><small>en Cali</small></div>
+    </div>
+  </div>
+
+  <div class="hero-visual reveal d2">
+    <div class="frame">
+      <img src="images/hero.jpg" alt="Dr. Felipe Borda, ginecólogo laparoscopista, en su consultorio">
+    </div>
+    <div class="badge-float">
+      <div class="dot">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 21s-7-4.6-9.3-9A5.5 5.5 0 0 1 12 6.7 5.5 5.5 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/></svg>
+      </div>
+      <p>Cirugía Endoscópica<small>Ginecológica</small></p>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== SECCIÓN 2 · LAPAROSCOPIA ==================== -->
+<section class="section2" id="laparoscopia">
+  <div class="s2-head">
+    <span class="eyebrow reveal" style="justify-content:center">Mi especialidad</span>
+    <h2 class="reveal d1">Cirugía ginecológica <em>mínimamente invasiva</em></h2>
+    <p class="reveal d2">La laparoscopia permite operar a través de incisiones milimétricas, con una cámara de alta definición como guía. El resultado: menos dolor, cicatrices casi invisibles y una recuperación mucho más rápida para volver pronto a tu vida.</p>
+  </div>
+
+  <div class="s2-grid">
+    <div class="s2-visual reveal">
+      <div class="frame">
+        <img src="images/cirugia.jpg" alt="Dr. Felipe Borda realizando una cirugía laparoscópica">
+      </div>
+      <div class="s2-quote">«Cada día es una nueva oportunidad para <span>transformar la calidad de vida</span> de mis pacientes.»</div>
+    </div>
+
+    <div>
+      <div class="service reveal">
+        <span class="n">01</span>
+        <div><h3>Cirugía laparoscópica ginecológica</h3><p>Tratamiento quirúrgico de miomas, quistes, endometriosis e histerectomía por mínima invasión.</p></div>
+      </div>
+      <div class="service reveal d1">
+        <span class="n">02</span>
+        <div><h3>Salud integral del piso pélvico</h3><p>Evaluación y manejo del dolor pélvico, sensación de peso y prolapsos, con un enfoque integral.</p></div>
+      </div>
+      <div class="service reveal d2">
+        <span class="n">03</span>
+        <div><h3>Incontinencia urinaria</h3><p>Diagnóstico y tratamiento moderno para recuperar tu seguridad y tu calidad de vida.</p></div>
+      </div>
+      <div class="service reveal d3">
+        <span class="n">04</span>
+        <div><h3>Consulta con ecografía inmediata</h3><p>Diagnóstico rápido y preciso en la misma consulta, con atención personalizada y profesional.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clinics reveal">
+    <small>Atención en las principales clínicas de Cali</small>
+    <span>Tech Health</span>
+    <span>Clínica Nuestra Señora de los Remedios</span>
+    <span>Clínica Andes</span>
+    <span>Clínica Farallones</span>
+    <span>Clínica Lunga Vita</span>
+  </div>
+</section>
+
+<footer>
+  <div class="f-brand">Dr. Felipe <em style="font-style:italic;color:var(--rose-deep)">Borda</em></div>
+  <p class="f-tag">Ginecólogo Laparoscopista · Cirugía ginecológica mínimamente invasiva</p>
+  <div class="f-actions">
+    <a class="btn btn-dark" href="https://wa.me/573174018719" target="_blank" rel="noopener">WhatsApp · 317 401 8719</a>
+    <a class="btn btn-ghost" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <p class="legal">© 2026 Dr. Felipe Borda · Ginecología y Laparoscopia · Cali, Colombia</p>
+</footer>
+
+<script>
+  // Nav con borde al hacer scroll
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30), {passive:true});
+
+  // Aparición suave de elementos
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} });
+  }, {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
