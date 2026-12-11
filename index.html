@@ -167,6 +167,7 @@
   }
   .clinics span{font-family:var(--serif);font-size:1.02rem;color:var(--ink-soft);white-space:nowrap}
   .clinics span::before{content:'· ';color:var(--rose-deep)}
+  .clinics.convenios{margin-top:30px;padding-top:0;border-top:none}
 
   /* ---------- FOOTER ---------- */
   footer{padding:70px 6vw 46px;text-align:center}
@@ -174,11 +175,49 @@
   footer .f-tag{color:var(--ink-soft);font-size:.9rem;font-weight:300;margin-bottom:28px}
   .f-actions{display:flex;gap:14px;justify-content:center;margin-bottom:36px;flex-wrap:wrap}
   footer .legal{font-size:.75rem;color:#9a9a9a;border-top:1px solid var(--line);padding-top:26px;max-width:720px;margin:0 auto}
+  footer .credit{display:inline-block;margin-top:10px;letter-spacing:.04em}
+  footer .credit a{color:var(--rose-deep);font-weight:500;transition:opacity .2s}
+  footer .credit a:hover{opacity:.7}
 
   /* ---------- ANIMACIONES ---------- */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease, transform .8s ease}
   .reveal.visible{opacity:1;transform:none}
   .d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+
+  /* ---------- SECCIÓN DOCTOR ---------- */
+  .doctor{padding:110px 6vw 90px;max-width:1180px;margin:0 auto}
+  .doc-head{max-width:840px}
+  .doc-head h2{margin-bottom:0}
+  .doc-bio{
+    font-size:clamp(1.02rem,1.3vw,1.16rem);color:var(--ink-soft);
+    font-weight:300;max-width:70ch;margin-top:20px;
+  }
+  .doc-bio b{color:var(--ink);font-weight:500}
+  .doc-creds{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:26px;
+    margin:50px 0 72px;padding:36px 0;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .cred span{font-family:var(--serif);font-size:1.75rem;font-weight:400;display:block;line-height:1}
+  .cred span.n{color:var(--rose-deep)}
+  .cred small{display:block;font-size:.82rem;color:var(--ink-soft);margin-top:10px;line-height:1.45;font-weight:400}
+  .diplomas-lead{
+    display:inline-flex;align-items:center;gap:12px;margin-bottom:28px;
+    font-size:.74rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--rose-deep);
+  }
+  .diplomas-lead::before{content:'';width:38px;height:1px;background:var(--rose-deep)}
+  .diplomas{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .diploma{
+    border:1px solid var(--line);border-radius:16px;padding:26px 22px;background:var(--mist);
+    display:flex;flex-direction:column;gap:14px;min-height:200px;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s;
+  }
+  .diploma:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(20,20,20,.08);border-color:var(--rose-deep)}
+  .diploma .ic{width:48px;height:48px;border-radius:12px;background:var(--rose);display:grid;place-items:center}
+  .diploma .ic svg{width:24px;height:24px;stroke:var(--rose-deep);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .diploma h4{font-size:.98rem;font-weight:600;line-height:1.32}
+  .diploma p{font-size:.83rem;color:var(--ink-soft);font-weight:300;line-height:1.45}
+  .diploma .yr{margin-top:auto;font-family:var(--serif);font-size:.95rem;color:var(--rose-deep)}
 
   /* ---------- RESPONSIVE ---------- */
   @media (max-width: 960px){
@@ -189,6 +228,19 @@
     .s2-grid{grid-template-columns:1fr}
     .s2-quote{position:static;margin:18px auto 0;max-width:100%}
     .hero-facts{gap:28px}
+    .doctor{padding:84px 6vw 70px}
+    .doc-creds{grid-template-columns:repeat(2,1fr);gap:30px 26px;margin:40px 0 58px;padding:30px 0}
+    .diplomas{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width: 560px){
+    .doc-creds{grid-template-columns:1fr 1fr;gap:26px 18px}
+    .diplomas{grid-template-columns:1fr}
+    .diploma{min-height:auto}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+    .reveal{opacity:1!important;transform:none!important}
   }
 </style>
 </head>
@@ -197,8 +249,9 @@
 <nav id="nav">
   <div class="brand">Dr. Felipe <em>Borda</em></div>
   <div class="nav-links">
-    <a class="link-item" href="#inicio">El doctor</a>
+    <a class="link-item" href="#doctor">El doctor</a>
     <a class="link-item" href="#laparoscopia">Laparoscopia</a>
+    <a class="link-item" href="#atiende">Dónde atiende</a>
     <a class="nav-ig" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener" aria-label="Instagram del Dr. Felipe Borda">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
       Instagram
@@ -242,6 +295,50 @@
   </div>
 </header>
 
+<!-- ==================== EL DOCTOR ==================== -->
+<section class="doctor" id="doctor">
+  <div class="doc-head">
+    <span class="eyebrow reveal">El especialista</span>
+    <h2 class="reveal d1">Dr. Luis Felipe <em>Borda Arzayús</em></h2>
+    <p class="doc-bio reveal d2">Médico y cirujano, <b>especialista en Ginecología y Obstetricia</b> con subespecialización en <b>cirugía endoscópica ginecológica</b> y en cirugía de piso pélvico e incontinencia urinaria. Más de <b>10 años</b> de dedicación exclusiva a la cirugía ginecológica por patología benigna, con un sólido dominio de las ciencias quirúrgicas. Docente del posgrado de Ginecología y Obstetricia de la Universidad Libre de Cali.</p>
+  </div>
+
+  <div class="doc-creds reveal d1">
+    <div class="cred"><span class="n">+10</span><small>Años dedicados a la cirugía ginecológica</small></div>
+    <div class="cred"><span>Docente</span><small>Posgrado de Ginecología y Obstetricia · U. Libre de Cali</small></div>
+    <div class="cred"><span>Inglés</span><small>Nivel avanzado · TOEFL</small></div>
+    <div class="cred"><span class="n">2</span><small>Publicaciones científicas: artículo y capítulo de libro</small></div>
+  </div>
+
+  <div class="diplomas-lead reveal">Formación académica</div>
+  <div class="diplomas">
+    <div class="diploma reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.6 12.8 7 22l5-2.8 5 2.8-1.6-9.2"/></svg></div>
+      <h4>Especialista en Cirugía Endoscópica Ginecológica</h4>
+      <p>Fundación Universitaria de Ciencias de la Salud (FUCS) · Bogotá</p>
+      <span class="yr">2023</span>
+    </div>
+    <div class="diploma reveal d1">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.6 12.8 7 22l5-2.8 5 2.8-1.6-9.2"/></svg></div>
+      <h4>Ginecología Urológica y Cirugía de Piso Pélvico</h4>
+      <p>Diplomado · Fundación Universitaria de Ciencias de la Salud (FUCS)</p>
+      <span class="yr">2023</span>
+    </div>
+    <div class="diploma reveal d2">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.6 12.8 7 22l5-2.8 5 2.8-1.6-9.2"/></svg></div>
+      <h4>Especialista en Ginecología y Obstetricia</h4>
+      <p>Universidad El Bosque · Bogotá</p>
+      <span class="yr">2016</span>
+    </div>
+    <div class="diploma reveal d3">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.6 12.8 7 22l5-2.8 5 2.8-1.6-9.2"/></svg></div>
+      <h4>Médico y Cirujano</h4>
+      <p>Universidad Libre de Cali</p>
+      <span class="yr">2010</span>
+    </div>
+  </div>
+</section>
+
 <!-- ==================== SECCIÓN 2 · LAPAROSCOPIA ==================== -->
 <section class="section2" id="laparoscopia">
   <div class="s2-head">
@@ -278,13 +375,18 @@
     </div>
   </div>
 
-  <div class="clinics reveal">
-    <small>Atención en las principales clínicas de Cali</small>
-    <span>Tech Health</span>
+  <div class="clinics reveal" id="atiende">
+    <small>Atención y cirugía en clínicas de Cali</small>
     <span>Clínica Nuestra Señora de los Remedios</span>
-    <span>Clínica Andes</span>
-    <span>Clínica Farallones</span>
-    <span>Clínica Lunga Vita</span>
+    <span>Clínica Versalles</span>
+    <span>Clínica Los Andes</span>
+    <span>Clínica Nueva</span>
+  </div>
+  <div class="clinics reveal convenios">
+    <small>Convenios y medicina prepagada</small>
+    <span>Colsanitas</span>
+    <span>Medisanitas</span>
+    <span>Sura Medicina Prepagada</span>
   </div>
 </section>
 
@@ -295,7 +397,8 @@
     <a class="btn btn-dark" href="https://wa.me/573174018719" target="_blank" rel="noopener">WhatsApp · 317 401 8719</a>
     <a class="btn btn-ghost" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener">Instagram</a>
   </div>
-  <p class="legal">© 2026 Dr. Felipe Borda · Ginecología y Laparoscopia · Cali, Colombia</p>
+  <p class="legal">© 2026 Dr. Luis Felipe Borda · Ginecología y Laparoscopia · Cali, Colombia<br>
+    <span class="credit">Desarrollado por <a href="https://marzaslab.com" target="_blank" rel="noopener">marzaslab.com</a></span></p>
 </footer>
 
 <script>
