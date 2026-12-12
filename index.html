@@ -380,6 +380,7 @@
   }
   .rc-fields input::placeholder{color:rgba(255,255,255,.4)}
   .rc-fields input:focus{outline:none;border-color:var(--rose-deep)}
+  .rc-fields .rc-full{grid-column:1 / -1}
   .rc-hint{font-size:.76rem;color:rgba(255,255,255,.45);margin-top:10px}
   #paypal-container{margin-top:6px}
   .rc-fallback{
@@ -661,7 +662,7 @@
   <div class="reserva-grid">
     <div class="reserva-copy">
       <span class="eyebrow reveal">Reserva en línea</span>
-      <h2 class="reveal d1">Asegura tu cita<br>en <em>minutos</em></h2>
+      <h2 class="reveal d1">Asegura tu <em>cita</em></h2>
       <p class="reserva-lead reveal d2">Paga un abono seguro para reservar tu valoración —presencial o virtual por <b>Google Meet</b>—. Tu pago se procesa con <b>Wompi</b> (tarjeta, PSE, Nequi) o <b>PayPal</b>, de forma segura.</p>
       <ul class="reserva-points reveal d2">
         <li>Pago 100% seguro y encriptado con Wompi o PayPal.</li>
@@ -684,19 +685,15 @@
           <div class="rc-opt-main"><span class="rc-t">Valoración virtual (Google Meet)</span><span class="rc-d">Valoración por videollamada.</span></div>
           <span class="rc-price">$60.000</span>
         </label>
-        <label class="rc-opt rc-opt-custom">
-          <input type="radio" name="reserva" value="custom">
-          <div class="rc-opt-main"><span class="rc-t">Otro valor</span><span class="rc-d">Ingresa el monto en pesos acordado con el consultorio.</span></div>
-          <input type="number" class="rc-custom-input" placeholder="COP" min="1000" step="1000" disabled>
-        </label>
       </div>
       <div class="rc-data">
         <span class="rc-label">Tus datos</span>
         <div class="rc-fields">
           <input type="text" id="rc-name" placeholder="Nombre completo" autocomplete="name">
           <input type="tel" id="rc-wa" placeholder="WhatsApp (ej. 320 384 9926)" autocomplete="tel">
+          <input type="email" id="rc-email" class="rc-full" placeholder="Correo electrónico" autocomplete="email">
         </div>
-        <p class="rc-hint">Ingresa tu nombre y WhatsApp para continuar; así confirmamos tu cita.</p>
+        <p class="rc-hint">Ingresa tus datos para continuar; así confirmamos tu cita.</p>
       </div>
       <div class="rc-pay">
         <button type="button" id="pay-wompi" class="rc-btn rc-btn-wompi">Pagar con Wompi</button>
@@ -738,26 +735,25 @@
     const paypalOn = PAYPAL_CLIENT_ID.indexOf('REEMPLAZA') !== 0 && PAYPAL_CLIENT_ID.length > 0;
 
     const opts = document.querySelectorAll('.rc-opt');
-    const customInput = document.querySelector('.rc-custom-input');
     const nameEl = document.getElementById('rc-name');
     const waEl   = document.getElementById('rc-wa');
+    const emailEl = document.getElementById('rc-email');
     const fallback = document.getElementById('rc-fallback');
     const wompiBtn = document.getElementById('pay-wompi');
     const orDiv = document.getElementById('rc-or');
     const ppNote = document.getElementById('rc-paypal-note');
     const ppContainer = document.getElementById('paypal-container');
     const selected = () => document.querySelector('input[name="reserva"]:checked');
-    const isCustom = () => selected().value === 'custom';
 
-    function copPesos(){
-      if (isCustom()){ const n = parseInt(customInput.value,10); return (n>=1000)? n : null; }
-      return parseInt(selected().getAttribute('data-cop'),10);
+    const copPesos = () => parseInt(selected().getAttribute('data-cop'),10);
+    const usdValue = () => parseFloat(selected().getAttribute('data-usd')).toFixed(2);
+    const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    function dataOk(){
+      if (nameEl.value.trim().length < 2){ alert('Por favor ingresa tu nombre.'); return false; }
+      if (waEl.value.replace(/\D/g,'').length < 7){ alert('Por favor ingresa un WhatsApp válido.'); return false; }
+      if (!validEmail(emailEl.value.trim())){ alert('Por favor ingresa un correo válido.'); return false; }
+      return true;
     }
-    function usdValue(){
-      if (isCustom()) return null;
-      return parseFloat(selected().getAttribute('data-usd')).toFixed(2);
-    }
-    function dataOk(){ return nameEl.value.trim().length > 1 && waEl.value.trim().length >= 7; }
 
     opts.forEach(o => {
       const radio = o.querySelector('input[type=radio]');
@@ -765,9 +761,6 @@
         opts.forEach(x => x.classList.remove('selected'));
         o.classList.add('selected');
         radio.checked = true;
-        customInput.disabled = (radio.value !== 'custom');
-        if (radio.value === 'custom') customInput.focus();
-        togglePaypalForCustom();
       });
     });
 
@@ -779,10 +772,8 @@
     // ---- Wompi (Web Checkout) ----
     if (wompiOn){
       wompiBtn.addEventListener('click', async () => {
-        if (!dataOk()){ alert('Por favor ingresa tu nombre y tu WhatsApp.'); return; }
-        const pesos = copPesos();
-        if (!pesos){ alert('Ingresa un monto válido (mínimo $1.000).'); return; }
-        const amountInCents = pesos * 100;
+        if (!dataOk()) return;
+        const amountInCents = copPesos() * 100;
         const reference = 'BORDA-' + Date.now() + '-' + Math.floor(Math.random()*1000);
         wompiBtn.disabled = true; wompiBtn.textContent = 'Generando pago…';
         let signature;
@@ -804,7 +795,8 @@
           'signature:integrity': signature,
           'redirect-url': window.location.origin + '/?reserva=ok',
           'customer-data:full-name': nameEl.value.trim(),
-          'customer-data:phone-number': waEl.value.replace(/\D/g,'')
+          'customer-data:phone-number': waEl.value.replace(/\D/g,''),
+          'customer-data:email': emailEl.value.trim()
         };
         const form = document.createElement('form');
         form.method = 'GET';
@@ -818,12 +810,6 @@
     }
 
     // ---- PayPal ----
-    function togglePaypalForCustom(){
-      if (!paypalOn) return;
-      const custom = isCustom();
-      ppContainer.style.display = custom ? 'none' : '';
-      ppNote.textContent = custom ? 'Para "Otro valor" usa Wompi.' : 'PayPal cobra en USD.';
-    }
     if (paypalOn){
       const s = document.createElement('script');
       s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&currency=USD&intent=capture";
@@ -831,8 +817,7 @@
         paypal.Buttons({
           style: { color:'gold', shape:'pill', label:'pay', height:46 },
           onClick: function(data, actions){
-            if (isCustom()){ alert('Para "Otro valor" usa el botón de Wompi.'); return actions.reject(); }
-            if (!dataOk()){ alert('Por favor ingresa tu nombre y tu WhatsApp.'); return actions.reject(); }
+            if (!dataOk()) return actions.reject();
             return actions.resolve();
           },
           createOrder: function(data, actions){
@@ -841,7 +826,8 @@
                 amount: { value: usdValue() },
                 description: 'Reserva de cita · Dr. Luis Felipe Borda',
                 custom_id: (nameEl.value.trim() + ' | ' + waEl.value.trim()).slice(0,120)
-              }]
+              }],
+              payer: { email_address: emailEl.value.trim(), name: { given_name: nameEl.value.trim() } }
             });
           },
           onApprove: function(data, actions){
@@ -851,7 +837,6 @@
             });
           }
         }).render('#paypal-container');
-        togglePaypalForCustom();
       };
       s.onerror = function(){ ppContainer.style.display='none'; ppNote.style.display='none'; if(!wompiOn) fallback.style.display='block'; };
       document.body.appendChild(s);
