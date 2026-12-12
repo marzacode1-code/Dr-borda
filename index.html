@@ -328,6 +328,76 @@
   .faq details[open] summary::after{content:'\2013'}
   .faq details p{padding:0 0 24px;color:var(--ink-soft);font-weight:300;max-width:72ch;line-height:1.6}
 
+  /* ---------- RESERVA / PAGO ---------- */
+  .reserva{background:var(--paper);padding:104px 6vw}
+  .reserva-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+  .reserva-copy h2{margin-bottom:22px}
+  .reserva-lead{color:var(--ink-soft);font-weight:300;max-width:46ch;margin-bottom:28px}
+  .reserva-lead b{color:var(--ink);font-weight:600}
+  .reserva-points{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:30px}
+  .reserva-points li{position:relative;padding-left:30px;font-size:.92rem;color:var(--ink-soft);font-weight:300}
+  .reserva-points li::before{
+    content:'\2713';position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;
+    background:var(--rose);color:var(--rose-deep);font-size:.7rem;display:grid;place-items:center;font-weight:700;
+  }
+  .reserva-wa{font-size:.9rem;color:var(--ink-soft);border-left:2px solid var(--rose);padding-left:14px}
+  .reserva-wa a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+  .reserva-card{background:var(--ink);color:#fff;border-radius:22px;padding:34px 30px;box-shadow:0 30px 70px rgba(20,20,20,.22)}
+  .rc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .rc-head span{font-family:var(--serif);font-size:1.3rem;font-weight:400}
+  .rc-head em{font-family:var(--serif);font-style:italic;color:var(--rose-deep);font-size:1rem;letter-spacing:.1em}
+  .rc-options{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+  .rc-opt{
+    display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.02);
+    transition:border-color .2s, background .2s;
+  }
+  .rc-opt:hover{border-color:rgba(217,161,173,.5)}
+  .rc-opt.selected{border-color:var(--rose-deep);background:rgba(217,161,173,.08)}
+  .rc-opt input[type=radio]{
+    appearance:none;-webkit-appearance:none;width:18px;height:18px;flex-shrink:0;cursor:pointer;
+    border:2px solid rgba(255,255,255,.4);border-radius:50%;position:relative;
+  }
+  .rc-opt.selected input[type=radio]{border-color:var(--rose-deep)}
+  .rc-opt.selected input[type=radio]::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--rose-deep)}
+  .rc-opt-main{flex:1;display:flex;flex-direction:column;gap:3px}
+  .rc-t{font-size:.98rem;font-weight:600}
+  .rc-d{font-size:.8rem;color:rgba(255,255,255,.55);font-weight:300}
+  .rc-price{font-family:var(--serif);font-size:1.3rem;color:var(--rose-deep)}
+  .rc-custom-input{
+    width:92px;background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:8px;
+    color:#fff;padding:8px 10px;font-size:.95rem;text-align:right;font-family:var(--sans);
+  }
+  .rc-custom-input:disabled{opacity:.35}
+  .rc-custom-input:focus{outline:none;border-color:var(--rose-deep)}
+  .rc-data{margin-bottom:20px}
+  .rc-label{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600;display:block;margin-bottom:12px}
+  .rc-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rc-fields input{
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);border-radius:10px;
+    padding:13px 14px;color:#fff;font-size:.9rem;font-family:var(--sans);
+  }
+  .rc-fields input::placeholder{color:rgba(255,255,255,.4)}
+  .rc-fields input:focus{outline:none;border-color:var(--rose-deep)}
+  .rc-hint{font-size:.76rem;color:rgba(255,255,255,.45);margin-top:10px}
+  #paypal-container{margin-top:6px}
+  .rc-fallback{
+    display:none;background:rgba(217,161,173,.12);border:1px solid rgba(217,161,173,.3);
+    color:var(--rose-deep);border-radius:10px;padding:14px;font-size:.82rem;text-align:center;line-height:1.5;
+  }
+  .rc-pay{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+  .rc-btn{
+    width:100%;padding:15px;border-radius:100px;font-size:.95rem;font-weight:600;cursor:pointer;
+    border:none;font-family:var(--sans);transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .rc-btn-wompi{background:var(--rose-deep);color:#141414;display:flex;align-items:center;justify-content:center;gap:8px}
+  .rc-btn-wompi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(217,161,173,.35)}
+  .rc-or{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.35);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase}
+  .rc-or::before,.rc-or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.12)}
+  .rc-paypal-note{font-size:.72rem;color:rgba(255,255,255,.4);text-align:center;margin-top:2px}
+  .rc-foot{text-align:center;font-size:.74rem;color:rgba(255,255,255,.45);margin-top:18px}
+
   /* ---------- WHATSAPP FLOTANTE ---------- */
   .wa-float{
     position:fixed;right:22px;bottom:22px;z-index:60;
@@ -353,12 +423,16 @@
     .proc-grid{grid-template-columns:repeat(2,1fr)}
     .procs{padding:80px 6vw}
     .faq{padding:80px 6vw}
+    .reserva{padding:80px 6vw}
+    .reserva-grid{grid-template-columns:1fr;gap:44px}
   }
   @media (max-width: 560px){
     .doc-creds{grid-template-columns:1fr 1fr;gap:26px 18px}
     .diplomas{grid-template-columns:1fr}
     .diploma{min-height:auto}
     .proc-grid{grid-template-columns:1fr}
+    .rc-fields{grid-template-columns:1fr}
+    .reserva-card{padding:28px 22px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -375,6 +449,7 @@
     <a class="link-item" href="#doctor">El doctor</a>
     <a class="link-item" href="#laparoscopia">Laparoscopia</a>
     <a class="link-item" href="#procedimientos">Procedimientos</a>
+    <a class="link-item" href="#reservar">Reservar</a>
     <a class="nav-ig" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener" aria-label="Instagram del Dr. Felipe Borda">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
       Instagram
@@ -581,6 +656,60 @@
   </div>
 </section>
 
+<!-- ==================== RESERVA EN LÍNEA ==================== -->
+<section class="reserva" id="reservar">
+  <div class="reserva-grid">
+    <div class="reserva-copy">
+      <span class="eyebrow reveal">Reserva en línea</span>
+      <h2 class="reveal d1">Asegura tu cita<br>en <em>minutos</em></h2>
+      <p class="reserva-lead reveal d2">Paga un abono seguro para reservar tu valoración —presencial o virtual por <b>Google Meet</b>—. Tu pago se procesa con <b>Wompi</b> (tarjeta, PSE, Nequi) o <b>PayPal</b>, de forma segura.</p>
+      <ul class="reserva-points reveal d2">
+        <li>Pago 100% seguro y encriptado con Wompi o PayPal.</li>
+        <li>El abono se descuenta del valor total de tu procedimiento.</li>
+        <li>Al pagar, tu reserva queda registrada y coordinas la fecha por WhatsApp.</li>
+      </ul>
+      <p class="reserva-wa reveal">¿Prefieres coordinar por WhatsApp? <a href="https://wa.me/573174018719" target="_blank" rel="noopener">Escríbenos</a></p>
+    </div>
+
+    <div class="reserva-card reveal d1">
+      <div class="rc-head"><span>Elige tu reserva</span><em>LB</em></div>
+      <div class="rc-options">
+        <label class="rc-opt selected">
+          <input type="radio" name="reserva" value="opt1" data-cop="80000" data-usd="20" checked>
+          <div class="rc-opt-main"><span class="rc-t">Valoración presencial</span><span class="rc-d">Reserva tu cita de valoración en consultorio.</span></div>
+          <span class="rc-price">$80.000</span>
+        </label>
+        <label class="rc-opt">
+          <input type="radio" name="reserva" value="opt2" data-cop="60000" data-usd="15">
+          <div class="rc-opt-main"><span class="rc-t">Valoración virtual (Google Meet)</span><span class="rc-d">Valoración por videollamada.</span></div>
+          <span class="rc-price">$60.000</span>
+        </label>
+        <label class="rc-opt rc-opt-custom">
+          <input type="radio" name="reserva" value="custom">
+          <div class="rc-opt-main"><span class="rc-t">Otro valor</span><span class="rc-d">Ingresa el monto en pesos acordado con el consultorio.</span></div>
+          <input type="number" class="rc-custom-input" placeholder="COP" min="1000" step="1000" disabled>
+        </label>
+      </div>
+      <div class="rc-data">
+        <span class="rc-label">Tus datos</span>
+        <div class="rc-fields">
+          <input type="text" id="rc-name" placeholder="Nombre completo" autocomplete="name">
+          <input type="tel" id="rc-wa" placeholder="WhatsApp (ej. 320 384 9926)" autocomplete="tel">
+        </div>
+        <p class="rc-hint">Ingresa tu nombre y WhatsApp para continuar; así confirmamos tu cita.</p>
+      </div>
+      <div class="rc-pay">
+        <button type="button" id="pay-wompi" class="rc-btn rc-btn-wompi">Pagar con Wompi</button>
+        <div class="rc-or" id="rc-or"><span>o</span></div>
+        <div id="paypal-container"></div>
+        <p class="rc-paypal-note" id="rc-paypal-note">PayPal cobra en USD.</p>
+      </div>
+      <div id="rc-fallback" class="rc-fallback">El pago en línea se activará muy pronto. Por ahora, coordina tu cita por WhatsApp.</div>
+      <p class="rc-foot">Transacción protegida · El abono se descuenta del valor total</p>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="f-brand">Dr. Felipe <em style="font-style:italic;color:var(--rose-deep)">Borda</em></div>
   <p class="f-tag">Ginecólogo Laparoscopista · Cirugía ginecológica mínimamente invasiva</p>
@@ -597,6 +726,138 @@
 </a>
 
 <script>
+  // ===== Reserva: Wompi o PayPal =====
+  (function(){
+    // 👉 Credenciales del Dr. Borda (producción). Deja el texto REEMPLAZA… para ocultar ese método.
+    const WOMPI_PUBLIC_KEY = "REEMPLAZA_CON_TU_LLAVE_PUBLICA_WOMPI";   // pub_prod_...
+    const PAYPAL_CLIENT_ID = "REEMPLAZA_CON_TU_CLIENT_ID_PAYPAL";
+    const SIGN_ENDPOINT    = "/api/wompi-sign"; // función serverless que firma (no expone el secreto)
+    const WA_NUMBER        = "573174018719";
+
+    const wompiOn  = WOMPI_PUBLIC_KEY.indexOf('REEMPLAZA') !== 0 && WOMPI_PUBLIC_KEY.length > 0;
+    const paypalOn = PAYPAL_CLIENT_ID.indexOf('REEMPLAZA') !== 0 && PAYPAL_CLIENT_ID.length > 0;
+
+    const opts = document.querySelectorAll('.rc-opt');
+    const customInput = document.querySelector('.rc-custom-input');
+    const nameEl = document.getElementById('rc-name');
+    const waEl   = document.getElementById('rc-wa');
+    const fallback = document.getElementById('rc-fallback');
+    const wompiBtn = document.getElementById('pay-wompi');
+    const orDiv = document.getElementById('rc-or');
+    const ppNote = document.getElementById('rc-paypal-note');
+    const ppContainer = document.getElementById('paypal-container');
+    const selected = () => document.querySelector('input[name="reserva"]:checked');
+    const isCustom = () => selected().value === 'custom';
+
+    function copPesos(){
+      if (isCustom()){ const n = parseInt(customInput.value,10); return (n>=1000)? n : null; }
+      return parseInt(selected().getAttribute('data-cop'),10);
+    }
+    function usdValue(){
+      if (isCustom()) return null;
+      return parseFloat(selected().getAttribute('data-usd')).toFixed(2);
+    }
+    function dataOk(){ return nameEl.value.trim().length > 1 && waEl.value.trim().length >= 7; }
+
+    opts.forEach(o => {
+      const radio = o.querySelector('input[type=radio]');
+      o.addEventListener('click', () => {
+        opts.forEach(x => x.classList.remove('selected'));
+        o.classList.add('selected');
+        radio.checked = true;
+        customInput.disabled = (radio.value !== 'custom');
+        if (radio.value === 'custom') customInput.focus();
+        togglePaypalForCustom();
+      });
+    });
+
+    if (!wompiOn){ wompiBtn.style.display = 'none'; }
+    if (!paypalOn){ ppContainer.style.display = 'none'; ppNote.style.display = 'none'; }
+    if (!wompiOn || !paypalOn){ orDiv.style.display = 'none'; }
+    if (!wompiOn && !paypalOn){ fallback.style.display = 'block'; return; }
+
+    // ---- Wompi (Web Checkout) ----
+    if (wompiOn){
+      wompiBtn.addEventListener('click', async () => {
+        if (!dataOk()){ alert('Por favor ingresa tu nombre y tu WhatsApp.'); return; }
+        const pesos = copPesos();
+        if (!pesos){ alert('Ingresa un monto válido (mínimo $1.000).'); return; }
+        const amountInCents = pesos * 100;
+        const reference = 'BORDA-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+        wompiBtn.disabled = true; wompiBtn.textContent = 'Generando pago…';
+        let signature;
+        try {
+          const r = await fetch(SIGN_ENDPOINT + '?amount=' + amountInCents + '&reference=' + reference + '&currency=COP');
+          const j = await r.json();
+          signature = j.signature;
+          if (!signature) throw new Error('sin firma');
+        } catch(e){
+          wompiBtn.disabled = false; wompiBtn.textContent = 'Pagar con Wompi';
+          fallback.style.display = 'block';
+          return;
+        }
+        const fields = {
+          'public-key': WOMPI_PUBLIC_KEY,
+          'currency': 'COP',
+          'amount-in-cents': amountInCents,
+          'reference': reference,
+          'signature:integrity': signature,
+          'redirect-url': window.location.origin + '/?reserva=ok',
+          'customer-data:full-name': nameEl.value.trim(),
+          'customer-data:phone-number': waEl.value.replace(/\D/g,'')
+        };
+        const form = document.createElement('form');
+        form.method = 'GET';
+        form.action = 'https://checkout.wompi.co/p/';
+        Object.keys(fields).forEach(k => {
+          const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = fields[k]; form.appendChild(i);
+        });
+        document.body.appendChild(form);
+        form.submit();
+      });
+    }
+
+    // ---- PayPal ----
+    function togglePaypalForCustom(){
+      if (!paypalOn) return;
+      const custom = isCustom();
+      ppContainer.style.display = custom ? 'none' : '';
+      ppNote.textContent = custom ? 'Para "Otro valor" usa Wompi.' : 'PayPal cobra en USD.';
+    }
+    if (paypalOn){
+      const s = document.createElement('script');
+      s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&currency=USD&intent=capture";
+      s.onload = function(){
+        paypal.Buttons({
+          style: { color:'gold', shape:'pill', label:'pay', height:46 },
+          onClick: function(data, actions){
+            if (isCustom()){ alert('Para "Otro valor" usa el botón de Wompi.'); return actions.reject(); }
+            if (!dataOk()){ alert('Por favor ingresa tu nombre y tu WhatsApp.'); return actions.reject(); }
+            return actions.resolve();
+          },
+          createOrder: function(data, actions){
+            return actions.order.create({
+              purchase_units: [{
+                amount: { value: usdValue() },
+                description: 'Reserva de cita · Dr. Luis Felipe Borda',
+                custom_id: (nameEl.value.trim() + ' | ' + waEl.value.trim()).slice(0,120)
+              }]
+            });
+          },
+          onApprove: function(data, actions){
+            return actions.order.capture().then(function(){
+              const msg = encodeURIComponent('Hola, acabo de hacer mi reserva por PayPal. Mi nombre es ' + nameEl.value.trim() + ' y quiero coordinar la fecha de mi cita.');
+              window.location.href = 'https://wa.me/' + WA_NUMBER + '?text=' + msg;
+            });
+          }
+        }).render('#paypal-container');
+        togglePaypalForCustom();
+      };
+      s.onerror = function(){ ppContainer.style.display='none'; ppNote.style.display='none'; if(!wompiOn) fallback.style.display='block'; };
+      document.body.appendChild(s);
+    }
+  })();
+
   // Nav con borde al hacer scroll
   const nav = document.getElementById('nav');
   addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30), {passive:true});
