@@ -116,8 +116,14 @@
     transition:border-color .3s ease;
   }
   nav.scrolled{border-color:var(--line)}
-  .brand{font-family:var(--serif);font-size:1.15rem;font-weight:500;letter-spacing:.02em}
-  .brand em{font-style:normal;color:var(--rose-deep)}
+  .brand{
+    font-family:var(--serif);font-size:1.1rem;font-weight:500;letter-spacing:.02em;
+    background:var(--rose);color:var(--ink);padding:9px 18px;border-radius:12px;
+    display:inline-block;transition:background .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .brand:hover{background:var(--rose-deep);color:#fff;transform:translateY(-1px);box-shadow:0 8px 20px rgba(217,161,173,.4)}
+  .brand em{font-style:normal;color:var(--rose-deep);transition:color .25s ease}
+  .brand:hover em{color:#fff}
   .nav-links{display:flex;gap:36px;align-items:center;font-size:.82rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
   .nav-links a{color:var(--ink-soft);transition:color .25s}
   .nav-links a:hover{color:var(--ink)}
@@ -445,7 +451,7 @@
 <body>
 
 <nav id="nav">
-  <div class="brand">Dr. Felipe <em>Borda</em></div>
+  <a class="brand" href="#inicio" aria-label="Ir al inicio">Dr. Felipe <em>Borda</em></a>
   <div class="nav-links">
     <a class="link-item" href="#doctor">El doctor</a>
     <a class="link-item" href="#laparoscopia">Laparoscopia</a>
