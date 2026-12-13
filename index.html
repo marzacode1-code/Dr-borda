@@ -431,6 +431,11 @@
   .vlb-video{max-width:min(440px,92vw);max-height:88vh;width:auto;border-radius:16px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.5)}
   .vlb-close{position:absolute;top:22px;right:26px;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;font-size:1.6rem;line-height:1;transition:background .2s}
   .vlb-close:hover{background:rgba(255,255,255,.28)}
+  .videos-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+  .ig-btn{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:100px;background:var(--ink);color:#fff;font-size:.9rem;font-weight:600;transition:transform .2s ease, box-shadow .2s ease}
+  .ig-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,20,20,.22)}
+  .ig-btn svg{width:18px;height:18px}
+  .videos-cta-text{font-size:.95rem;color:var(--ink-soft);font-weight:300}
 
   /* ---------- WHATSAPP FLOTANTE ---------- */
   .wa-float{
@@ -696,7 +701,13 @@
   <div class="doc-head">
     <span class="eyebrow reveal">En video</span>
     <h2 class="reveal d1">Resolvemos tus <em>dudas</em></h2>
-    <p class="doc-bio reveal d2">Toca un video para reproducirlo.</p>
+    <div class="videos-cta reveal d2">
+      <a class="ig-btn" href="https://www.instagram.com/drfelipebordagineco/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        Instagram
+      </a>
+      <span class="videos-cta-text">Más videos e información en su Instagram</span>
+    </div>
   </div>
   <div class="videos-grid reveal d1">
     <button class="vcard" data-src="videos/reel1.mp4" aria-label="Reproducir video 1">
