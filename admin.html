@@ -68,6 +68,32 @@
   .saved.show{opacity:1}
   .setup{max-width:560px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px;font-size:.9rem;line-height:1.6}
   .setup code{background:var(--mist);padding:2px 6px;border-radius:5px;font-size:.82rem}
+  /* ---- Calendario ---- */
+  .cal-btn{background:var(--ink);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:var(--sans)}
+  .cal-btn:hover{opacity:.9}
+  .cal-overlay{position:fixed;inset:0;z-index:100;background:rgba(10,10,10,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto}
+  .cal-overlay.open{display:flex}
+  .cal-modal{background:#fff;border-radius:18px;width:100%;max-width:780px;box-shadow:0 30px 80px rgba(0,0,0,.25);overflow:hidden}
+  .cal-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .cal-head h3{font-family:var(--serif);font-size:1.3rem;font-weight:500;flex:1;text-align:center}
+  .cal-head button{background:var(--mist);border:none;width:38px;height:38px;border-radius:9px;font-size:1.2rem;cursor:pointer;color:var(--ink);line-height:1}
+  .cal-head button:hover{background:var(--rose)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:18px 20px}
+  .cal-dow{text-align:center;font-size:.68rem;font-weight:600;color:var(--ink-soft);text-transform:uppercase}
+  .cal-cell{min-height:76px;border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;transition:border-color .2s,background .2s}
+  .cal-cell.empty{border:none;cursor:default}
+  .cal-cell.has{border-color:var(--rose-deep);background:rgba(217,161,173,.06)}
+  .cal-cell:hover:not(.empty){background:var(--paper)}
+  .cal-n{font-size:.76rem;color:var(--ink-soft)}
+  .cal-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+  .cal-chip{background:var(--rose);color:var(--rose-deep);font-size:.6rem;font-weight:700;border-radius:5px;padding:2px 5px}
+  .cal-more{font-size:.6rem;color:var(--ink-soft);align-self:center}
+  .cal-day{padding:0 20px 20px}
+  .cal-day h4{font-family:var(--serif);font-weight:500;margin-bottom:8px;font-size:1.05rem}
+  .cal-item{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+  .cal-item-h{font-family:var(--serif);color:var(--rose-deep);font-size:1rem;min-width:52px}
+  .cal-item .ci{flex:1} .cal-item strong{display:block;font-size:.9rem} .cal-item .ci span{font-size:.8rem;color:var(--ink-soft)}
+  .cal-empty{color:var(--ink-soft);font-size:.9rem;padding:10px 0}
   @media (max-width:640px){ .stats{grid-template-columns:1fr 1fr} .wrap{padding:16px} }
 </style>
 </head>
@@ -108,17 +134,31 @@
       <input type="text" id="q" placeholder="Buscar por nombre, WhatsApp o correo…">
       <select id="fEstadoPago"><option value="">Pago: todos</option><option value="pagado">Pagadas</option><option value="pendiente">Pendientes</option><option value="rechazado">Rechazadas</option></select>
       <select id="fEstado"><option value="">Estado: todos</option><option value="nueva">Nueva</option><option value="agendada">Agendada</option><option value="atendida">Atendida</option><option value="cancelada">Cancelada</option></select>
+      <button id="btnCal" class="cal-btn">📅 Calendario</button>
     </div>
     <div class="tablewrap">
       <table>
         <thead><tr>
           <th>Recibida</th><th>Paciente</th><th>Servicio</th><th>Monto</th><th>Pago</th>
-          <th>Fecha de la cita</th><th>Estado</th><th>Notas</th><th></th>
+          <th>Fecha</th><th>Hora</th><th>Estado</th><th></th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <div class="empty" id="empty" style="display:none">No hay reservas todavía.</div>
     </div>
+  </div>
+</div>
+
+<div class="cal-overlay" id="calOverlay" aria-hidden="true">
+  <div class="cal-modal">
+    <div class="cal-head">
+      <button id="calPrev" aria-label="Mes anterior">‹</button>
+      <h3 id="calTitle"></h3>
+      <button id="calNext" aria-label="Mes siguiente">›</button>
+      <button id="calClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-day" id="calDay"></div>
   </div>
 </div>
 
@@ -144,6 +184,10 @@
   function fmtDate(iso){ if(!iso) return '—'; const d=new Date(iso); return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}); }
   function money(m, cur){ const n=Number(m)||0; return (cur==='USD'?'US$ ':'$ ') + n.toLocaleString('es-CO'); }
   function toLocalInput(iso){ if(!iso) return ''; const d=new Date(iso); const p=(x)=>String(x).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+  function datePart(iso){ if(!iso) return ''; const d=new Date(iso); const p=(x)=>String(x).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function timePart(iso){ if(!iso) return ''; const d=new Date(iso); const p=(x)=>String(x).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes()); }
+  function combine(dateStr, timeStr){ if(!dateStr) return null; return new Date(dateStr+'T'+(timeStr||'09:00')).toISOString(); }
+  function initials(name){ return String(name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
 
   function toast(){ const s=$('saved'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),1400); }
 
@@ -180,19 +224,15 @@
         '<td>'+esc(r.servicio||'')+'</td>'+
         '<td>'+money(r.monto,r.moneda)+'<br><span style="color:var(--ink-soft);font-size:.74rem">'+(r.pasarela||'')+'</span></td>'+
         '<td><span class="badge '+(r.estado_pago||'pendiente')+'">'+(r.estado_pago||'pendiente')+'</span></td>'+
-        '<td><input type="datetime-local" data-f="fecha_cita" value="'+toLocalInput(r.fecha_cita)+'"></td>'+
+        '<td><input type="date" data-f="fecha" value="'+datePart(r.fecha_cita)+'"></td>'+
+        '<td><input type="time" data-f="hora" value="'+timePart(r.fecha_cita)+'"></td>'+
         '<td><select data-f="estado">'+estados.map(e=>'<option value="'+e+'"'+(r.estado===e?' selected':'')+'>'+cap(e)+'</option>').join('')+'</select></td>'+
-        '<td><input class="nota" data-f="notas" value="'+esc(r.notas||'')+'" placeholder="—"></td>'+
         '<td>'+(wa?'<a class="wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</td>';
-      tr.querySelectorAll('[data-f]').forEach(el=>{
-        const f=el.getAttribute('data-f');
-        const ev = el.tagName==='SELECT' ? 'change' : (f==='notas'?'change':'change');
-        el.addEventListener(ev, ()=>{
-          let v = el.value;
-          if (f==='fecha_cita') v = v ? new Date(v).toISOString() : null;
-          update(r.id, f, v);
-        });
-      });
+      const dI=tr.querySelector('[data-f=fecha]'), hI=tr.querySelector('[data-f=hora]'), sI=tr.querySelector('[data-f=estado]');
+      const saveFecha=()=>update(r.id,'fecha_cita',combine(dI.value,hI.value));
+      dI.addEventListener('change',saveFecha);
+      hI.addEventListener('change',saveFecha);
+      sI.addEventListener('change',()=>update(r.id,'estado',sI.value));
       tb.appendChild(tr);
     });
   }
@@ -204,6 +244,39 @@
     if (error){ console.error(error); return; }
     data = rows || []; renderStats(); render();
   }
+
+  // ---- Calendario ----
+  let calY, calM;
+  const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  function citasOfDay(y,m,d){ return data.filter(r=>{ if(!r.fecha_cita) return false; const x=new Date(r.fecha_cita); return x.getFullYear()===y && x.getMonth()===m && x.getDate()===d; }); }
+  function renderCal(){
+    $('calTitle').textContent=monthNames[calM]+' '+calY;
+    const first=new Date(calY,calM,1).getDay();
+    const days=new Date(calY,calM+1,0).getDate();
+    let html=['D','L','M','M','J','V','S'].map(d=>'<div class="cal-dow">'+d+'</div>').join('');
+    for(let i=0;i<first;i++) html+='<div class="cal-cell empty"></div>';
+    for(let d=1; d<=days; d++){
+      const cs=citasOfDay(calY,calM,d);
+      const chips=cs.slice(0,4).map(c=>'<span class="cal-chip" title="'+esc(c.nombre)+'">'+initials(c.nombre)+'</span>').join('');
+      const more=cs.length>4?'<span class="cal-more">+'+(cs.length-4)+'</span>':'';
+      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'"><span class="cal-n">'+d+'</span><div class="cal-chips">'+chips+more+'</div></div>';
+    }
+    $('calGrid').innerHTML=html;
+    $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach(c=>c.addEventListener('click',()=>showDay(+c.getAttribute('data-d'))));
+    $('calDay').innerHTML='';
+  }
+  function showDay(d){
+    const cs=citasOfDay(calY,calM,d).sort((a,b)=>new Date(a.fecha_cita)-new Date(b.fecha_cita));
+    if(!cs.length){ $('calDay').innerHTML='<p class="cal-empty">Sin citas el '+d+' de '+monthNames[calM]+'.</p>'; return; }
+    $('calDay').innerHTML='<h4>'+d+' de '+monthNames[calM]+'</h4>'+cs.map(c=>'<div class="cal-item"><span class="cal-item-h">'+(timePart(c.fecha_cita)||'—')+'</span><div class="ci"><strong>'+esc(c.nombre)+'</strong><span>'+esc(c.servicio||'')+'</span></div><span class="badge '+(c.estado_pago||'pendiente')+'">'+(c.estado_pago||'pendiente')+'</span></div>').join('');
+  }
+  function openCal(){ const n=new Date(); calY=n.getFullYear(); calM=n.getMonth(); renderCal(); $('calOverlay').classList.add('open'); }
+  function closeCal(){ $('calOverlay').classList.remove('open'); }
+  $('btnCal').addEventListener('click',openCal);
+  $('calClose').addEventListener('click',closeCal);
+  $('calOverlay').addEventListener('click',e=>{ if(e.target===$('calOverlay')) closeCal(); });
+  $('calPrev').addEventListener('click',()=>{ calM--; if(calM<0){calM=11;calY--;} renderCal(); });
+  $('calNext').addEventListener('click',()=>{ calM++; if(calM>11){calM=0;calY++;} renderCal(); });
 
   // ---- Auth ----
   async function showApp(show){
