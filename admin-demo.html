@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root{
     --rose:#f2d7dc; --rose-deep:#c98a98; --ink:#141414; --ink-soft:#5a5a5a;
@@ -135,6 +136,7 @@
       <select id="fEstadoPago"><option value="">Pago: todos</option><option value="pagado">Pagadas</option><option value="pendiente">Pendientes</option><option value="rechazado">Rechazadas</option></select>
       <select id="fEstado"><option value="">Estado: todos</option><option value="nueva">Nueva</option><option value="agendada">Agendada</option><option value="atendida">Atendida</option><option value="cancelada">Cancelada</option></select>
       <button id="btnCal" class="cal-btn">📅 Calendario</button>
+      <button id="btnExcel" class="cal-btn" style="background:#1f8a4d">⬇ Exportar Excel</button>
     </div>
     <div class="tablewrap">
       <table>
@@ -252,6 +254,26 @@
   $('calOverlay').addEventListener('click',e=>{ if(e.target===$('calOverlay')) closeCal(); });
   $('calPrev').addEventListener('click',()=>{ calM--; if(calM<0){calM=11;calY--;} renderCal(); });
   $('calNext').addEventListener('click',()=>{ calM++; if(calM>11){calM=0;calY++;} renderCal(); });
+
+  // ---- Exportar a Excel ----
+  function filteredList(){
+    const q=$('q').value.trim().toLowerCase(), fep=$('fEstadoPago').value, fe=$('fEstado').value;
+    return data.filter(r=>{ if(fep&&r.estado_pago!==fep) return false; if(fe&&r.estado!==fe) return false; if(q){const hay=(r.nombre+' '+r.whatsapp+' '+r.email).toLowerCase(); if(!hay.includes(q)) return false;} return true; });
+  }
+  function buildAoa(){
+    const headers=['Recibida','Nombre','WhatsApp','Correo','Servicio','Monto','Moneda','Pasarela','Estado de pago','Fecha de cita','Hora','Estado'];
+    const rows=filteredList().map(r=>[ r.created_at?new Date(r.created_at).toLocaleString('es-CO'):'', r.nombre||'', r.whatsapp||'', r.email||'', r.servicio||'', Number(r.monto)||0, r.moneda||'', r.pasarela||'', r.estado_pago||'', r.fecha_cita?new Date(r.fecha_cita).toLocaleDateString('es-CO'):'', timePart(r.fecha_cita), r.estado||'' ]);
+    return [headers, ...rows];
+  }
+  function fname(ext){ const d=new Date(),p=(x)=>String(x).padStart(2,'0'); return 'reservas-dr-borda-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext; }
+  function exportExcel(){
+    const aoa=buildAoa();
+    if(window.XLSX){ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:18},{wch:20},{wch:14},{wch:24},{wch:26},{wch:12},{wch:8},{wch:10},{wch:14},{wch:14},{wch:8},{wch:12}]; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Reservas'); XLSX.writeFile(wb,fname('xlsx')); return; }
+    const csv=aoa.map(row=>row.map(c=>{ const s=String(c==null?'':c); return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(';')).join('\n');
+    const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname('csv'); a.click();
+  }
+  $('btnExcel').addEventListener('click', exportExcel);
 
   // ---- Auth demo ----
   function showApp(show){ $('app').style.display=show?'block':'none'; $('login').style.display=show?'none':'flex'; if(show){renderStats();render();} }
