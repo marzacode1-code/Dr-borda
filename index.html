@@ -77,7 +77,7 @@
     { "@type": "Question", "name": "¿Qué es la cirugía laparoscópica ginecológica?", "acceptedAnswer": { "@type": "Answer", "text": "Es una técnica que permite operar a través de incisiones milimétricas, usando una cámara de alta definición como guía. Comparada con la cirugía abierta, suele significar menos dolor, cicatrices casi invisibles y una recuperación más rápida." } },
     { "@type": "Question", "name": "¿Qué condiciones trata el Dr. Borda?", "acceptedAnswer": { "@type": "Answer", "text": "Patología ginecológica benigna: miomas, quistes de ovario, endometriosis, histerectomía por mínima invasión, prolapsos y debilidad del piso pélvico, e incontinencia urinaria." } },
     { "@type": "Question", "name": "¿La consulta incluye ecografía?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Se realiza ecografía en la misma consulta, lo que permite un diagnóstico rápido y preciso sin agendar citas adicionales." } },
-    { "@type": "Question", "name": "¿En qué clínicas atiende y opera?", "acceptedAnswer": { "@type": "Answer", "text": "En Cali atiende y opera en la Clínica Nuestra Señora de los Remedios, Clínica Versalles, Clínica Los Andes y Clínica Nueva." } },
+    { "@type": "Question", "name": "¿En qué clínicas atiende y opera?", "acceptedAnswer": { "@type": "Answer", "text": "En Cali atiende y opera en la Clínica Nuestra Señora de los Remedios, Clínica Versalles y Clínica Los Andes." } },
     { "@type": "Question", "name": "¿Atiende por medicina prepagada?", "acceptedAnswer": { "@type": "Answer", "text": "Cuenta con convenio con Colsanitas, Medisanitas y Sura Medicina Prepagada. También ofrece atención particular." } },
     { "@type": "Question", "name": "¿Cómo agendo una cita?", "acceptedAnswer": { "@type": "Answer", "text": "Puedes escribir por WhatsApp al 317 401 8719 o por Instagram (@drfelipebordagineco)." } },
     { "@type": "Question", "name": "¿Cómo es la recuperación después de una cirugía mínimamente invasiva?", "acceptedAnswer": { "@type": "Answer", "text": "En general es más rápida que la de una cirugía abierta, aunque varía según el procedimiento y cada paciente. El Dr. Borda explica las indicaciones y el acompañamiento posoperatorio en cada caso." } }
@@ -138,7 +138,7 @@
   /* ---------- HERO / SECCIÓN 1 ---------- */
   .hero{
     min-height:100vh;
-    display:grid;grid-template-columns:1.05fr .95fr;gap:5vw;
+    display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,2.6vw,52px);
     align-items:center;
     padding:130px 6vw 70px;
     position:relative;overflow:hidden;
@@ -163,7 +163,7 @@
   h1 strong{font-weight:500}
   .hero-sub{
     font-size:clamp(1rem, 1.35vw, 1.18rem);
-    color:var(--ink-soft);max-width:46ch;margin-bottom:38px;font-weight:300;
+    color:var(--ink-soft);max-width:50ch;margin-bottom:38px;font-weight:300;
   }
   .hero-sub b{color:var(--ink);font-weight:500}
   .cta-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:56px}
@@ -182,7 +182,7 @@
   .fact small{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;font-weight:500}
   .fact span{font-family:var(--serif);font-size:1.45rem;font-weight:400}
 
-  .hero-visual{position:relative;justify-self:end;width:min(430px,100%)}
+  .hero-visual{position:relative;justify-self:end;width:min(520px,100%)}
   .hero-visual .frame{
     position:relative;border-radius:230px 230px 18px 18px;overflow:hidden;
     box-shadow:0 30px 80px rgba(20,20,20,.16);
@@ -460,8 +460,9 @@
   /* ---------- RESPONSIVE ---------- */
   @media (max-width: 960px){
     .nav-links a.link-item{display:none}
-    .hero{grid-template-columns:1fr;padding-top:112px;text-align:left;min-height:auto}
-    .hero-visual{justify-self:center;width:min(360px,88%);margin-top:14px}
+    .hero{grid-template-columns:1fr;padding-top:104px;text-align:left;min-height:auto;gap:30px}
+    .hero > div:not(.hero-visual){order:2}
+    .hero-visual{order:1;justify-self:center;width:min(380px,92%);margin-top:0}
     .badge-float{left:-10px}
     .s2-grid{grid-template-columns:1fr}
     .s2-quote{position:static;margin:18px auto 0;max-width:100%}
@@ -688,7 +689,7 @@
       </details>
       <details>
         <summary>¿En qué clínicas atiende y opera?</summary>
-        <p>En Cali atiende y opera en la Clínica Nuestra Señora de los Remedios, Clínica Versalles, Clínica Los Andes y Clínica Nueva.</p>
+        <p>En Cali atiende y opera en la Clínica Nuestra Señora de los Remedios, Clínica Versalles y Clínica Los Andes.</p>
       </details>
       <details>
         <summary>¿Atiende por medicina prepagada?</summary>
