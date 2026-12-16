@@ -754,14 +754,14 @@
       <div class="rc-head"><span>Elige tu reserva</span><em>LB</em></div>
       <div class="rc-options">
         <label class="rc-opt selected">
-          <input type="radio" name="reserva" value="opt1" data-cop="80000" data-usd="20" checked>
-          <div class="rc-opt-main"><span class="rc-t">Valoración presencial</span><span class="rc-d">Reserva tu cita de valoración en consultorio.</span></div>
-          <span class="rc-price">$80.000</span>
+          <input type="radio" name="reserva" value="valoracion" data-cop="180000" data-usd="45" checked>
+          <div class="rc-opt-main"><span class="rc-t">Valoración (presencial o por Meet)</span><span class="rc-d">Reserva tu cita de valoración médica.</span></div>
+          <span class="rc-price">$180.000</span>
         </label>
-        <label class="rc-opt">
-          <input type="radio" name="reserva" value="opt2" data-cop="60000" data-usd="15">
-          <div class="rc-opt-main"><span class="rc-t">Valoración virtual (Google Meet)</span><span class="rc-d">Valoración por videollamada.</span></div>
-          <span class="rc-price">$60.000</span>
+        <label class="rc-opt rc-opt-custom">
+          <input type="radio" name="reserva" value="custom">
+          <div class="rc-opt-main"><span class="rc-t">Otro valor</span><span class="rc-d">Para procedimientos u otro monto acordado.</span></div>
+          <input type="number" class="rc-custom-input" placeholder="COP" min="1000" step="1000" disabled>
         </label>
       </div>
       <div class="rc-data">
@@ -834,6 +834,7 @@
     const paypalOn = PAYPAL_CLIENT_ID.indexOf('REEMPLAZA') !== 0 && PAYPAL_CLIENT_ID.length > 0;
 
     const opts = document.querySelectorAll('.rc-opt');
+    const customInput = document.querySelector('.rc-custom-input');
     const nameEl = document.getElementById('rc-name');
     const waEl   = document.getElementById('rc-wa');
     const emailEl = document.getElementById('rc-email');
@@ -843,9 +844,17 @@
     const ppNote = document.getElementById('rc-paypal-note');
     const ppContainer = document.getElementById('paypal-container');
     const selected = () => document.querySelector('input[name="reserva"]:checked');
+    const isCustom = () => selected().value === 'custom';
 
-    const copPesos = () => parseInt(selected().getAttribute('data-cop'),10);
-    const usdValue = () => parseFloat(selected().getAttribute('data-usd')).toFixed(2);
+    const copPesos = () => { if(isCustom()){ const n=parseInt(customInput.value,10); return (n>=1000)?n:null; } return parseInt(selected().getAttribute('data-cop'),10); };
+    const usdValue = () => isCustom() ? null : parseFloat(selected().getAttribute('data-usd')).toFixed(2);
+    function togglePaypalForCustom(){
+      if(!paypalOn) return;
+      const custom=isCustom();
+      ppContainer.style.display = custom ? 'none' : '';
+      if(orDiv) orDiv.style.display = custom ? 'none' : '';
+      if(ppNote){ ppNote.style.display = custom ? 'none' : ''; ppNote.textContent = 'PayPal cobra en USD.'; }
+    }
     const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     function dataOk(){
       if (nameEl.value.trim().length < 2){ alert('Por favor ingresa tu nombre.'); return false; }
@@ -860,6 +869,9 @@
         opts.forEach(x => x.classList.remove('selected'));
         o.classList.add('selected');
         radio.checked = true;
+        if(customInput) customInput.disabled = (radio.value !== 'custom');
+        if(radio.value === 'custom' && customInput) customInput.focus();
+        togglePaypalForCustom();
       });
     });
 
@@ -872,10 +884,12 @@
     if (wompiOn){
       wompiBtn.addEventListener('click', async () => {
         if (!dataOk()) return;
-        const amountInCents = copPesos() * 100;
+        const pesos = copPesos();
+        if (!pesos){ alert('Ingresa un monto válido (mínimo $1.000).'); return; }
+        const amountInCents = pesos * 100;
         const reference = 'BORDA-' + Date.now() + '-' + Math.floor(Math.random()*1000);
         wompiBtn.disabled = true; wompiBtn.textContent = 'Generando pago…';
-        await saveReserva({ referencia: reference, nombre: nameEl.value.trim(), whatsapp: waEl.value.replace(/\D/g,''), email: emailEl.value.trim(), servicio: servicioActual(), monto: copPesos(), moneda: 'COP', pasarela: 'wompi' });
+        await saveReserva({ referencia: reference, nombre: nameEl.value.trim(), whatsapp: waEl.value.replace(/\D/g,''), email: emailEl.value.trim(), servicio: servicioActual(), monto: pesos, moneda: 'COP', pasarela: 'wompi' });
         let signature;
         try {
           const r = await fetch(SIGN_ENDPOINT + '?amount=' + amountInCents + '&reference=' + reference + '&currency=COP');
@@ -918,6 +932,7 @@
         paypal.Buttons({
           style: { color:'gold', shape:'pill', label:'pay', height:46 },
           onClick: function(data, actions){
+            if (isCustom()){ alert('Para "Otro valor" usa el botón de Wompi.'); return actions.reject(); }
             if (!dataOk()) return actions.reject();
             ppReference = 'BORDA-PP-' + Date.now() + '-' + Math.floor(Math.random()*1000);
             saveReserva({ referencia: ppReference, nombre: nameEl.value.trim(), whatsapp: waEl.value.replace(/\D/g,''), email: emailEl.value.trim(), servicio: servicioActual(), monto: Math.round(parseFloat(usdValue())), moneda: 'USD', pasarela: 'paypal' });
@@ -941,6 +956,7 @@
             });
           }
         }).render('#paypal-container');
+        togglePaypalForCustom();
       };
       s.onerror = function(){ ppContainer.style.display='none'; ppNote.style.display='none'; if(!wompiOn) fallback.style.display='block'; };
       document.body.appendChild(s);

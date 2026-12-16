@@ -75,5 +75,16 @@ module.exports = async function handler(req, res) {
     res.status(502).json({ error: 'No se pudo actualizar la reserva', detail: t });
     return;
   }
+
+  if (estado_pago === 'pagado') {
+    try {
+      const g = await fetch(`${SUPABASE_URL}/rest/v1/reservas?referencia=eq.${encodeURIComponent(tx.reference)}&select=*`, {
+        headers: { 'apikey': SERVICE_KEY, 'Authorization': `Bearer ${SERVICE_KEY}` }
+      });
+      const rows = await g.json();
+      if (rows && rows[0]) { const { sendReservaEmails } = require('./_lib/notify'); await sendReservaEmails(rows[0]); }
+    } catch (e) { /* los correos no bloquean la confirmación */ }
+  }
+
   res.status(200).json({ ok: true });
 };
