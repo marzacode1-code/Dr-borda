@@ -134,6 +134,8 @@
   }
   .nav-ig:hover{background:var(--ink);color:#fff!important}
   .nav-ig svg{width:15px;height:15px}
+  .lang-toggle{background:none;border:1px solid var(--line);border-radius:100px;padding:7px 15px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:var(--sans);color:var(--ink);letter-spacing:.06em;transition:background .2s,border-color .2s,color .2s;line-height:1}
+  .lang-toggle:hover{border-color:var(--rose-deep);color:var(--rose-deep)}
 
   /* ---------- HERO / SECCIÓN 1 ---------- */
   .hero{
@@ -536,6 +538,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
       Instagram
     </a>
+    <button class="lang-toggle" id="langToggle" type="button" aria-label="Cambiar idioma / Switch language">EN</button>
   </div>
 </nav>
 
@@ -1127,5 +1130,6 @@
   }, {threshold:.15});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
