@@ -95,6 +95,26 @@
   .cal-item-h{font-family:var(--serif);color:var(--rose-deep);font-size:1rem;min-width:52px}
   .cal-item .ci{flex:1} .cal-item strong{display:block;font-size:.9rem} .cal-item .ci span{font-size:.8rem;color:var(--ink-soft)}
   .cal-empty{color:var(--ink-soft);font-size:.9rem;padding:10px 0}
+  /* ---- Nueva reserva ---- */
+  .nr-overlay{position:fixed;inset:0;z-index:150;background:rgba(10,10,10,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto}
+  .nr-overlay.open{display:flex}
+  .nr-modal{background:#fff;border-radius:16px;width:100%;max-width:640px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+  .nr-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .nr-head h3{font-family:var(--serif);font-size:1.25rem;font-weight:500}
+  .nr-head button{background:var(--mist);border:none;width:34px;height:34px;border-radius:8px;font-size:1.3rem;cursor:pointer;line-height:1;color:var(--ink)}
+  .nr-head button:hover{background:var(--rose)}
+  .nr-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:22px}
+  .nr-field{display:flex;flex-direction:column;gap:5px}
+  .nr-field.full{grid-column:1 / -1}
+  .nr-field label{font-size:.76rem;color:var(--ink-soft);font-weight:500}
+  .nr-field input,.nr-field select,.nr-field textarea{padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-family:var(--sans);font-size:.88rem;background:var(--paper);width:100%}
+  .nr-field input:focus,.nr-field select:focus,.nr-field textarea:focus{outline:none;border-color:var(--rose-deep)}
+  .nr-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+  .nr-actions button{padding:11px 18px;border-radius:9px;font-weight:600;font-size:.88rem;cursor:pointer;font-family:var(--sans)}
+  #nrCancel{background:none;border:1px solid var(--line);color:var(--ink-soft)}
+  .nr-save{background:var(--ink);color:#fff;border:none}
+  .nr-msg{font-size:.82rem;min-height:16px}
+  .nr-msg.err{color:var(--red)} .nr-msg.ok{color:var(--green)}
   @media (max-width:640px){ .stats{grid-template-columns:1fr 1fr} .wrap{padding:16px} }
 </style>
 </head>
@@ -135,6 +155,7 @@
       <input type="text" id="q" placeholder="Buscar por nombre, WhatsApp o correo…">
       <select id="fEstadoPago"><option value="">Pago: todos</option><option value="pagado">Pagadas</option><option value="pendiente">Pendientes</option><option value="rechazado">Rechazadas</option></select>
       <select id="fEstado"><option value="">Estado: todos</option><option value="nueva">Nueva</option><option value="agendada">Agendada</option><option value="atendida">Atendida</option><option value="cancelada">Cancelada</option></select>
+      <button id="btnNueva" class="cal-btn" style="background:var(--rose-deep);color:#141414">+ Nueva reserva</button>
       <button id="btnCal" class="cal-btn">📅 Calendario</button>
       <button id="btnExcel" class="cal-btn" style="background:#1f8a4d">⬇ Exportar Excel</button>
     </div>
@@ -161,6 +182,51 @@
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-day" id="calDay"></div>
+  </div>
+</div>
+
+<div class="nr-overlay" id="nrOverlay" aria-hidden="true">
+  <div class="nr-modal">
+    <div class="nr-head"><h3>Nueva reserva</h3><button id="nrClose" aria-label="Cerrar">×</button></div>
+    <form id="nrForm" class="nr-form">
+      <div class="nr-field full"><label>Nombre del paciente *</label><input id="nr-nombre" autocomplete="off" required></div>
+      <div class="nr-field"><label>WhatsApp *</label><input id="nr-whatsapp" inputmode="tel" required></div>
+      <div class="nr-field"><label>Correo (opcional)</label><input id="nr-email" type="email"></div>
+      <div class="nr-field"><label>Servicio</label><select id="nr-servicio">
+        <option>Valoración (presencial o por Meet)</option>
+        <option>Procedimiento</option>
+        <option>Control / seguimiento</option>
+        <option>Otro</option>
+      </select></div>
+      <div class="nr-field"><label>Forma de pago</label><select id="nr-pasarela">
+        <option value="efectivo">Efectivo</option>
+        <option value="transferencia">Transferencia</option>
+        <option value="nequi">Nequi</option>
+        <option value="bancolombia">Bancolombia</option>
+        <option value="wompi">Wompi</option>
+        <option value="paypal">PayPal</option>
+        <option value="otro">Otro</option>
+      </select></div>
+      <div class="nr-field"><label>Monto (COP)</label><input id="nr-monto" type="number" min="0" step="1000" placeholder="0"></div>
+      <div class="nr-field"><label>Estado de pago</label><select id="nr-estadopago">
+        <option value="pagado">Pagado</option>
+        <option value="pendiente">Pendiente</option>
+      </select></div>
+      <div class="nr-field"><label>Fecha de la cita</label><input id="nr-fecha" type="date"></div>
+      <div class="nr-field"><label>Hora</label><input id="nr-hora" type="time"></div>
+      <div class="nr-field"><label>Estado</label><select id="nr-estado">
+        <option value="agendada">Agendada</option>
+        <option value="nueva">Nueva</option>
+        <option value="atendida">Atendida</option>
+        <option value="cancelada">Cancelada</option>
+      </select></div>
+      <div class="nr-field full"><label>Notas</label><textarea id="nr-notas" rows="2" placeholder="Opcional"></textarea></div>
+      <div class="nr-msg full" id="nrMsg"></div>
+      <div class="nr-actions full">
+        <button type="button" id="nrCancel">Cancelar</button>
+        <button type="submit" class="nr-save">Guardar reserva</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -274,6 +340,35 @@
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname('csv'); a.click();
   }
   $('btnExcel').addEventListener('click', exportExcel);
+
+  // ---- Nueva reserva (manual) ----
+  function openNr(){
+    $('nrForm').reset();
+    $('nrMsg').textContent=''; $('nrMsg').className='nr-msg';
+    $('nr-estadopago').value='pagado'; $('nr-estado').value='agendada';
+    $('nrOverlay').classList.add('open');
+    setTimeout(()=>$('nr-nombre').focus(),50);
+  }
+  function closeNr(){ $('nrOverlay').classList.remove('open'); }
+  $('btnNueva').addEventListener('click', openNr);
+  $('nrClose').addEventListener('click', closeNr);
+  $('nrCancel').addEventListener('click', closeNr);
+  $('nrOverlay').addEventListener('click', e=>{ if(e.target===$('nrOverlay')) closeNr(); });
+  $('nrForm').addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const nombre=$('nr-nombre').value.trim(), whatsapp=$('nr-whatsapp').value.replace(/\D/g,'');
+    if(nombre.length<2 || whatsapp.length<7){ $('nrMsg').textContent='Nombre y WhatsApp son obligatorios.'; $('nrMsg').className='nr-msg err'; return; }
+    const fecha=$('nr-fecha').value, hora=$('nr-hora').value;
+    const row={
+      id:'m'+Date.now(), created_at:new Date().toISOString(), referencia:'MANUAL-'+Date.now(),
+      nombre, whatsapp, email:$('nr-email').value.trim(),
+      servicio:$('nr-servicio').value, monto:parseInt($('nr-monto').value,10)||0, moneda:'COP',
+      pasarela:$('nr-pasarela').value, estado_pago:$('nr-estadopago').value,
+      fecha_cita: fecha ? combine(fecha,hora) : null,
+      estado:$('nr-estado').value, notas:$('nr-notas').value.trim()
+    };
+    data.unshift(row); setData(data); closeNr(); renderStats(); render(); toast();
+  });
 
   // ---- Auth demo ----
   function showApp(show){ $('app').style.display=show?'block':'none'; $('login').style.display=show?'none':'flex'; if(show){renderStats();render();} }

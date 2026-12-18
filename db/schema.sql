@@ -52,5 +52,11 @@ create policy "admin_borra"
   on public.reservas for delete
   to authenticated using ( true );
 
+-- El admin autenticado puede crear reservas manuales (pagos en efectivo, transferencia, WhatsApp).
+drop policy if exists "admin_inserta" on public.reservas;
+create policy "admin_inserta"
+  on public.reservas for insert
+  to authenticated with check ( true );
+
 -- Nota: el webhook de pago usa la service_role key (omite RLS) para marcar 'pagado'.
 -- Crea el usuario administrador en Supabase → Authentication → Users → Add user.
