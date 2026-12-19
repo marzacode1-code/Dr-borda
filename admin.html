@@ -19,7 +19,7 @@
   body{font-family:var(--sans);background:var(--mist);color:var(--ink);font-weight:400;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   /* ---- Login ---- */
-  .login{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
   .login-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:40px 34px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(20,20,20,.08)}
   .login-card h1{font-family:var(--serif);font-size:1.5rem;font-weight:500;margin-bottom:6px}
   .login-card em{font-style:normal;color:var(--rose-deep)}
@@ -41,7 +41,7 @@
   .logout{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:.82rem;cursor:pointer;color:var(--ink-soft);font-family:var(--sans)}
   .logout:hover{background:var(--mist)}
   .wrap{max-width:1280px;margin:0 auto;padding:24px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
   .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
   .stat .n{font-family:var(--serif);font-size:1.8rem;font-weight:500}
   .stat .l{font-size:.78rem;color:var(--ink-soft);margin-top:2px}
@@ -129,7 +129,7 @@
 <!-- Login -->
 <div id="login" class="login" style="display:none">
   <form class="login-card" id="loginForm">
-    <h1>Panel <em>de reservas</em></h1>
+    <h1>Panel <em>administrador</em></h1>
     <p>Dr. Luis Felipe Borda</p>
     <div class="field"><label>Correo</label><input type="email" id="email" autocomplete="username" required></div>
     <div class="field"><label>Contraseña</label><input type="password" id="password" autocomplete="current-password" required></div>
@@ -141,11 +141,12 @@
 <!-- App -->
 <div id="app" class="app">
   <div class="topbar">
-    <h1>Panel <em>de reservas</em></h1>
+    <h1>Panel <em>administrador</em></h1>
     <button class="logout" id="logoutBtn">Cerrar sesión</button>
   </div>
   <div class="wrap">
     <div class="stats">
+      <div class="stat"><div class="n" id="st-ingresos" style="font-size:1.5rem">$ 0</div><div class="l">Ingresos totales</div></div>
       <div class="stat"><div class="n" id="st-total">0</div><div class="l">Reservas</div></div>
       <div class="stat paid"><div class="n" id="st-pagadas">0</div><div class="l">Pagadas</div></div>
       <div class="stat pend"><div class="n" id="st-pend">0</div><div class="l">Pago pendiente</div></div>
@@ -269,6 +270,10 @@
     $('st-pagadas').textContent = data.filter(r=>r.estado_pago==='pagado').length;
     $('st-pend').textContent = data.filter(r=>r.estado_pago==='pendiente').length;
     $('st-agendadas').textContent = data.filter(r=>r.estado==='agendada').length;
+    const pag=data.filter(r=>r.estado_pago==='pagado');
+    const cop=pag.filter(r=>(r.moneda||'COP')==='COP').reduce((s,r)=>s+(Number(r.monto)||0),0);
+    const usd=pag.filter(r=>r.moneda==='USD').reduce((s,r)=>s+(Number(r.monto)||0),0);
+    $('st-ingresos').innerHTML='$ '+cop.toLocaleString('es-CO')+(usd?' <span style="font-size:.8rem;color:var(--ink-soft)">+ US$ '+usd.toLocaleString('es-CO')+'</span>':'');
   }
 
   function render(){
