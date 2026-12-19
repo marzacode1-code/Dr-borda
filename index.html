@@ -134,8 +134,12 @@
   }
   .nav-ig:hover{background:var(--ink);color:#fff!important}
   .nav-ig svg{width:15px;height:15px}
-  .lang-toggle{background:none;border:1px solid var(--line);border-radius:100px;padding:7px 15px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:var(--sans);color:var(--ink);letter-spacing:.06em;transition:background .2s,border-color .2s,color .2s;line-height:1}
-  .lang-toggle:hover{border-color:var(--rose-deep);color:var(--rose-deep)}
+  .lang-toggle{background:var(--rose);border:none;border-radius:12px;padding:9px 16px;cursor:pointer;font-family:var(--serif);font-size:.95rem;font-weight:500;letter-spacing:.02em;color:var(--ink);display:inline-flex;align-items:center;gap:5px;line-height:1;transition:transform .25s ease,box-shadow .25s ease}
+  .lang-toggle:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(217,161,173,.4)}
+  .lang-toggle .lt-sep{color:var(--ink-soft);font-weight:400}
+  .lang-toggle .lt-es,.lang-toggle .lt-en{color:var(--ink-soft);transition:color .2s}
+  .lang-toggle.es .lt-es{color:var(--rose-deep);font-weight:700}
+  .lang-toggle.en .lt-en{color:var(--rose-deep);font-weight:700}
 
   /* ---------- HERO / SECCIÓN 1 ---------- */
   .hero{
@@ -538,7 +542,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
       Instagram
     </a>
-    <button class="lang-toggle" id="langToggle" type="button" aria-label="Cambiar idioma / Switch language">EN</button>
+    <button class="lang-toggle es" id="langToggle" type="button" aria-label="Cambiar idioma / Switch language"><span class="lt-es">ES</span><span class="lt-sep">/</span><span class="lt-en">EN</span></button>
   </div>
 </nav>
 

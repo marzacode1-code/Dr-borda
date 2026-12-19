@@ -178,7 +178,7 @@
     document.documentElement.lang = l;
     try { localStorage.setItem('lang', l); } catch(e){}
     const t = document.getElementById('langToggle');
-    if (t) t.textContent = (l === 'en') ? 'ES' : 'EN';
+    if (t) { t.classList.toggle('en', l === 'en'); t.classList.toggle('es', l !== 'en'); }
   }
 
   const btn = document.getElementById('langToggle');
@@ -188,5 +188,5 @@
   let saved = 'es';
   try { saved = localStorage.getItem('lang') || 'es'; } catch(e){}
   if (saved === 'en') apply('en');
-  else { document.documentElement.lang = 'es'; if (btn) btn.textContent = 'EN'; }
+  else { document.documentElement.lang = 'es'; if (btn) { btn.classList.add('es'); btn.classList.remove('en'); } }
 })();
