@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-demo.html
+
+Sitemap: https://drfelipeborda.com/sitemap.xml
