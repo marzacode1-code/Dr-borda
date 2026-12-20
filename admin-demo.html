@@ -241,6 +241,7 @@
       </div>
       <div class="nr-field"><label>Desde</label><input id="disp-inicio" type="time" value="14:00"></div>
       <div class="nr-field"><label>Hasta</label><input id="disp-fin" type="time" value="18:00"></div>
+      <div class="nr-field full"><label>Enlace de Google Meet (sala fija para las valoraciones virtuales)</label><input id="disp-meet" type="url" placeholder="https://meet.google.com/xxx-xxxx-xxx"></div>
       <div class="nr-field full"><label>Días que NO atiende (vacaciones, semana corta…)</label>
         <div style="display:flex;gap:8px;margin-top:4px"><input id="disp-block" type="date" style="flex:1"><button type="button" id="dispAddBlock" class="cal-btn" style="white-space:nowrap">+ Bloquear día</button></div>
         <div id="dispBlockList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
@@ -295,7 +296,7 @@
   function renderDispModal(){
     dispState=getDisp();
     $('dispDias').innerHTML=[1,2,3,4,5,6,0].map(i=>{ const on=dispState.dias.indexOf(i)!==-1; return '<button type="button" class="cal-btn disp-day" data-d="'+i+'" style="'+(on?'background:var(--rose-deep);color:#141414':'')+'">'+DOWn[i]+'</button>'; }).join('');
-    $('disp-inicio').value=dispState.inicio; $('disp-fin').value=dispState.fin;
+    $('disp-inicio').value=dispState.inicio; $('disp-fin').value=dispState.fin; $('disp-meet').value=dispState.meetLink||'';
     renderBlockList();
     $('dispDias').querySelectorAll('.disp-day').forEach(b=>b.addEventListener('click',()=>{ const d=+b.getAttribute('data-d'); const i=dispState.dias.indexOf(d); if(i===-1) dispState.dias.push(d); else dispState.dias.splice(i,1); const on=dispState.dias.indexOf(d)!==-1; b.style.background=on?'var(--rose-deep)':''; b.style.color=on?'#141414':''; }));
   }
@@ -309,7 +310,7 @@
   $('dispCancel').addEventListener('click',()=>$('dispOverlay').classList.remove('open'));
   $('dispOverlay').addEventListener('click',e=>{ if(e.target===$('dispOverlay')) $('dispOverlay').classList.remove('open'); });
   $('dispAddBlock').addEventListener('click',()=>{ const v=$('disp-block').value; if(v){ dispState.bloqueados=dispState.bloqueados||[]; if(dispState.bloqueados.indexOf(v)===-1){ dispState.bloqueados.push(v); renderBlockList(); } $('disp-block').value=''; } });
-  $('dispForm').addEventListener('submit',e=>{ e.preventDefault(); dispState.inicio=$('disp-inicio').value||'14:00'; dispState.fin=$('disp-fin').value||'18:00'; setDisp(dispState); $('dispOverlay').classList.remove('open'); toastMsg('Disponibilidad guardada'); if($('calOverlay').classList.contains('open')) renderCal(); });
+  $('dispForm').addEventListener('submit',e=>{ e.preventDefault(); dispState.inicio=$('disp-inicio').value||'14:00'; dispState.fin=$('disp-fin').value||'18:00'; dispState.meetLink=$('disp-meet').value.trim(); setDisp(dispState); $('dispOverlay').classList.remove('open'); toastMsg('Disponibilidad guardada'); if($('calOverlay').classList.contains('open')) renderCal(); });
 
   // ---- Confirmar cita y "enviar correo" ----
   function confirmCita(r, dstr, hstr){
@@ -319,7 +320,8 @@
     const rr=data.find(x=>x.id===r.id); if(!rr) return;
     rr.fecha_cita=combine(d,h); rr.confirmada=true; rr.estado='agendada';
     setData(data); renderStats(); render();
-    toastMsg('📧 Correo de confirmación enviado a '+(rr.email||'el cliente'));
+    const ml=getDisp().meetLink;
+    toastMsg('📧 Correo enviado a '+(rr.email||'el cliente')+(ml?' · con enlace de Meet':' · (falta configurar el enlace de Meet)'));
   }
 
   function renderStats(){

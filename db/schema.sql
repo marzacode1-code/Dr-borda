@@ -63,6 +63,7 @@ create policy "admin_inserta"
 -- ============================================================
 alter table public.reservas add column if not exists preferencias jsonb;              -- horarios que prefirió el cliente: ["YYYY-MM-DDTHH:MM", ...]
 alter table public.reservas add column if not exists confirmada boolean not null default false; -- el doctor ya asignó fecha/hora definitiva
+alter table public.reservas add column if not exists recordatorio_enviado boolean not null default false; -- recordatorio de 24h ya enviado
 
 -- Configuración del doctor (disponibilidad semanal, días bloqueados, etc.)
 create table if not exists public.config (

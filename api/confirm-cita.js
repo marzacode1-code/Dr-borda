@@ -44,7 +44,12 @@ module.exports = async function handler(req, res){
   let rows = [];
   try { rows = await r.json(); } catch(e){}
   if (rows && rows[0]){
-    try { const { sendCitaConfirmada } = require('./_lib/notify'); await sendCitaConfirmada(rows[0]); } catch(e){}
+    let meetLink = '';
+    try {
+      const c = await fetch(`${SUPABASE_URL}/rest/v1/config?clave=eq.disponibilidad&select=valor`, { headers: { 'apikey': SERVICE_KEY, 'Authorization': 'Bearer ' + SERVICE_KEY } });
+      const cj = await c.json(); meetLink = (cj && cj[0] && cj[0].valor && cj[0].valor.meetLink) || '';
+    } catch(e){}
+    try { const { sendCitaConfirmada } = require('./_lib/notify'); await sendCitaConfirmada(rows[0], meetLink); } catch(e){}
   }
   res.status(200).json({ ok: true });
 };
