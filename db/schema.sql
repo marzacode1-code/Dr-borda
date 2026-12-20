@@ -58,5 +58,32 @@ create policy "admin_inserta"
   on public.reservas for insert
   to authenticated with check ( true );
 
--- Nota: el webhook de pago usa la service_role key (omite RLS) para marcar 'pagado'.
+-- ============================================================
+--  Agenda: preferencias del cliente + confirmación del doctor
+-- ============================================================
+alter table public.reservas add column if not exists preferencias jsonb;              -- horarios que prefirió el cliente: ["YYYY-MM-DDTHH:MM", ...]
+alter table public.reservas add column if not exists confirmada boolean not null default false; -- el doctor ya asignó fecha/hora definitiva
+
+-- Configuración del doctor (disponibilidad semanal, días bloqueados, etc.)
+create table if not exists public.config (
+  clave      text primary key,     -- ej: 'disponibilidad'
+  valor      jsonb not null,       -- ej: {"dias":[1,2,3,4,5],"inicio":"14:00","fin":"18:00","intervalo":30,"ventanaSemanas":4,"bloqueados":[]}
+  updated_at timestamptz not null default now()
+);
+alter table public.config enable row level security;
+
+-- Solo el admin autenticado lee y edita la configuración.
+drop policy if exists "admin_config_lee" on public.config;
+create policy "admin_config_lee" on public.config for select to authenticated using ( true );
+drop policy if exists "admin_config_edita" on public.config;
+create policy "admin_config_edita" on public.config for all to authenticated using ( true ) with check ( true );
+
+-- Valor inicial de disponibilidad (Lun–Vie, 2:00–6:00 pm). El doctor lo cambia desde el panel.
+insert into public.config (clave, valor)
+  values ('disponibilidad', '{"dias":[1,2,3,4,5],"inicio":"14:00","fin":"18:00","intervalo":30,"ventanaSemanas":4,"bloqueados":[]}')
+  on conflict (clave) do nothing;
+
+-- Nota: el webhook de pago y los endpoints /api/slots, /api/preferencias y /api/confirm-cita
+-- usan la service_role key (omiten RLS). El cliente nunca lee la tabla 'reservas' directamente:
+-- /api/slots le entrega solo los turnos libres, sin datos de otros pacientes.
 -- Crea el usuario administrador en Supabase → Authentication → Users → Add user.

@@ -158,6 +158,7 @@
       <select id="fEstado"><option value="">Estado: todos</option><option value="nueva">Nueva</option><option value="agendada">Agendada</option><option value="atendida">Atendida</option><option value="cancelada">Cancelada</option></select>
       <button id="btnNueva" class="cal-btn" style="background:var(--rose-deep);color:#141414">+ Nueva reserva</button>
       <button id="btnCal" class="cal-btn">📅 Calendario</button>
+      <button id="btnDisp" class="cal-btn">⚙️ Disponibilidad</button>
       <button id="btnExcel" class="cal-btn" style="background:#1f8a4d">⬇ Exportar Excel</button>
     </div>
     <div class="tablewrap">
@@ -231,6 +232,28 @@
   </div>
 </div>
 
+<div class="nr-overlay" id="dispOverlay" aria-hidden="true">
+  <div class="nr-modal">
+    <div class="nr-head"><h3>Disponibilidad para valoraciones</h3><button id="dispClose" aria-label="Cerrar">×</button></div>
+    <form id="dispForm" class="nr-form">
+      <div class="nr-field full"><label>Días que atiende</label>
+        <div id="dispDias" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"></div>
+      </div>
+      <div class="nr-field"><label>Desde</label><input id="disp-inicio" type="time" value="14:00"></div>
+      <div class="nr-field"><label>Hasta</label><input id="disp-fin" type="time" value="18:00"></div>
+      <div class="nr-field full"><label>Días que NO atiende (vacaciones, semana corta…)</label>
+        <div style="display:flex;gap:8px;margin-top:4px"><input id="disp-block" type="date" style="flex:1"><button type="button" id="dispAddBlock" class="cal-btn" style="white-space:nowrap">+ Bloquear día</button></div>
+        <div id="dispBlockList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      </div>
+      <div class="nr-field full"><p style="font-size:.82rem;color:var(--ink-soft);margin:2px 0 0">Los cupos se generan cada 30 minutos dentro de esa franja, para las próximas 4 semanas. El cliente solo verá los turnos libres (los ya confirmados o en días bloqueados desaparecen).</p></div>
+      <div class="nr-actions full">
+        <button type="button" id="dispCancel">Cancelar</button>
+        <button type="submit" class="nr-save">Guardar disponibilidad</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="saved" id="saved">Guardado</div>
 <script>
 (function(){
@@ -257,6 +280,48 @@
   function toast(){ const s=$('saved'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),1400); }
   function update(id,field,value){ const r=data.find(x=>x.id===id); if(r){ r[field]=value; setData(data); renderStats(); toast(); } }
 
+  // ---- Disponibilidad (días/horas que atiende el doctor) ----
+  const DKEY='demo_disp_borda';
+  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[]};
+  function getDisp(){ try{const r=localStorage.getItem(DKEY); if(r) return Object.assign({},DEF_DISP,JSON.parse(r));}catch(e){} return Object.assign({},DEF_DISP); }
+  function setDisp(d){ try{localStorage.setItem(DKEY,JSON.stringify(d));}catch(e){} }
+  function toastMsg(t){ const s=$('saved'); const old=s.getAttribute('data-def')||'Guardado'; s.setAttribute('data-def',old); s.textContent=t; s.classList.add('show'); setTimeout(()=>{s.classList.remove('show'); setTimeout(()=>{s.textContent=old;},300);},2400); }
+  const DOWn=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const MESn=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const p2=x=>String(x).padStart(2,'0');
+  function prefLabel(k){ const [dp,tp]=k.split('T'); const d=new Date(dp+'T'+(tp||'00:00')); let h=d.getHours(); const ap=h>=12?'p.m.':'a.m.'; h=h%12||12; return DOWn[d.getDay()]+' '+d.getDate()+' '+MESn[d.getMonth()]+' · '+h+':'+p2(d.getMinutes())+' '+ap; }
+
+  let dispState=getDisp();
+  function renderDispModal(){
+    dispState=getDisp();
+    $('dispDias').innerHTML=[1,2,3,4,5,6,0].map(i=>{ const on=dispState.dias.indexOf(i)!==-1; return '<button type="button" class="cal-btn disp-day" data-d="'+i+'" style="'+(on?'background:var(--rose-deep);color:#141414':'')+'">'+DOWn[i]+'</button>'; }).join('');
+    $('disp-inicio').value=dispState.inicio; $('disp-fin').value=dispState.fin;
+    renderBlockList();
+    $('dispDias').querySelectorAll('.disp-day').forEach(b=>b.addEventListener('click',()=>{ const d=+b.getAttribute('data-d'); const i=dispState.dias.indexOf(d); if(i===-1) dispState.dias.push(d); else dispState.dias.splice(i,1); const on=dispState.dias.indexOf(d)!==-1; b.style.background=on?'var(--rose-deep)':''; b.style.color=on?'#141414':''; }));
+  }
+  function renderBlockList(){
+    const list=(dispState.bloqueados||[]).slice().sort();
+    $('dispBlockList').innerHTML=list.length?list.map(dt=>'<span class="cal-chip" style="background:#f3dede;color:#8a4a4a;cursor:pointer" data-b="'+dt+'" title="Quitar">'+dt+' ✕</span>').join(''):'<span style="font-size:.8rem;color:var(--ink-soft)">Ninguno</span>';
+    $('dispBlockList').querySelectorAll('[data-b]').forEach(c=>c.addEventListener('click',()=>{ dispState.bloqueados=(dispState.bloqueados||[]).filter(x=>x!==c.getAttribute('data-b')); renderBlockList(); }));
+  }
+  $('btnDisp').addEventListener('click',()=>{ renderDispModal(); $('dispOverlay').classList.add('open'); });
+  $('dispClose').addEventListener('click',()=>$('dispOverlay').classList.remove('open'));
+  $('dispCancel').addEventListener('click',()=>$('dispOverlay').classList.remove('open'));
+  $('dispOverlay').addEventListener('click',e=>{ if(e.target===$('dispOverlay')) $('dispOverlay').classList.remove('open'); });
+  $('dispAddBlock').addEventListener('click',()=>{ const v=$('disp-block').value; if(v){ dispState.bloqueados=dispState.bloqueados||[]; if(dispState.bloqueados.indexOf(v)===-1){ dispState.bloqueados.push(v); renderBlockList(); } $('disp-block').value=''; } });
+  $('dispForm').addEventListener('submit',e=>{ e.preventDefault(); dispState.inicio=$('disp-inicio').value||'14:00'; dispState.fin=$('disp-fin').value||'18:00'; setDisp(dispState); $('dispOverlay').classList.remove('open'); toastMsg('Disponibilidad guardada'); if($('calOverlay').classList.contains('open')) renderCal(); });
+
+  // ---- Confirmar cita y "enviar correo" ----
+  function confirmCita(r, dstr, hstr){
+    let d=dstr, h=hstr;
+    if((!d||!h) && r.preferencias && r.preferencias[0]){ const pp=r.preferencias[0].split('T'); d=d||pp[0]; h=h||pp[1]; }
+    if(!d||!h){ toastMsg('Elige una fecha y hora (o toca un horario que prefirió el cliente).'); return; }
+    const rr=data.find(x=>x.id===r.id); if(!rr) return;
+    rr.fecha_cita=combine(d,h); rr.confirmada=true; rr.estado='agendada';
+    setData(data); renderStats(); render();
+    toastMsg('📧 Correo de confirmación enviado a '+(rr.email||'el cliente'));
+  }
+
   function renderStats(){
     $('st-total').textContent=data.length;
     $('st-pagadas').textContent=data.filter(r=>r.estado_pago==='pagado').length;
@@ -275,20 +340,32 @@
     list.forEach(r=>{
       const tr=document.createElement('tr');
       const wa=r.whatsapp?('57'+String(r.whatsapp).replace(/\D/g,'').replace(/^57/,'')):'';
+      const prefs=(r.preferencias||[]);
+      let prefHtml='';
+      if(prefs.length && !r.confirmada){
+        prefHtml='<div style="margin-top:6px"><span style="font-size:.7rem;color:var(--ink-soft);display:block;margin-bottom:3px">Prefiere (toca para usar):</span>'+
+          prefs.map(k=>'<span class="pref-chip" data-k="'+k+'" style="display:inline-block;background:var(--rose);color:#141414;border-radius:100px;padding:3px 9px;font-size:.72rem;margin:0 4px 4px 0;cursor:pointer">'+prefLabel(k)+'</span>').join('')+'</div>';
+      }
+      let actionHtml = wa?'<a class="wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'';
+      if(r.estado_pago==='pagado' && !r.confirmada){ actionHtml+='<button type="button" class="cal-btn btn-confirm" style="background:#1f8a4d;color:#fff;margin-top:6px;display:block;width:100%">✓ Confirmar y avisar</button>'; }
+      else if(r.confirmada){ actionHtml+='<span style="display:block;margin-top:6px;font-size:.72rem;color:#1f8a4d;font-weight:600">✓ Avisado por correo</span>'; }
       tr.innerHTML='<td>'+fmtDate(r.created_at)+'</td>'+
         '<td class="pac"><strong>'+esc(r.nombre)+'</strong><span>'+esc(r.whatsapp)+'</span><span>'+esc(r.email)+'</span></td>'+
-        '<td>'+esc(r.servicio||'')+'</td>'+
+        '<td>'+esc(r.servicio||'')+prefHtml+'</td>'+
         '<td>'+money(r.monto,r.moneda)+'<br><span style="color:var(--ink-soft);font-size:.74rem">'+(r.pasarela||'')+'</span></td>'+
         '<td><span class="badge '+(r.estado_pago||'pendiente')+'">'+(r.estado_pago||'pendiente')+'</span></td>'+
         '<td><input type="date" data-f="fecha" value="'+datePart(r.fecha_cita)+'"></td>'+
         '<td><input type="time" data-f="hora" value="'+timePart(r.fecha_cita)+'"></td>'+
         '<td><select data-f="estado">'+estados.map(e=>'<option value="'+e+'"'+(r.estado===e?' selected':'')+'>'+cap(e)+'</option>').join('')+'</select></td>'+
-        '<td>'+(wa?'<a class="wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</td>';
+        '<td>'+actionHtml+'</td>';
       const dI=tr.querySelector('[data-f=fecha]'), hI=tr.querySelector('[data-f=hora]'), sI=tr.querySelector('[data-f=estado]');
       const saveFecha=()=>update(r.id,'fecha_cita',combine(dI.value,hI.value));
       dI.addEventListener('change',saveFecha);
       hI.addEventListener('change',saveFecha);
       sI.addEventListener('change',()=>update(r.id,'estado',sI.value));
+      tr.querySelectorAll('.pref-chip').forEach(c=>c.addEventListener('click',()=>{ const k=c.getAttribute('data-k').split('T'); dI.value=k[0]; hI.value=k[1]||''; }));
+      const cb=tr.querySelector('.btn-confirm');
+      if(cb) cb.addEventListener('click',()=>confirmCita(r, dI.value, hI.value));
       tb.appendChild(tr);
     });
   }
@@ -303,11 +380,19 @@
     const days=new Date(calY,calM+1,0).getDate();
     let html=['D','L','M','M','J','V','S'].map(d=>'<div class="cal-dow">'+d+'</div>').join('');
     for(let i=0;i<first;i++) html+='<div class="cal-cell empty"></div>';
+    const disp=getDisp();
     for(let d=1; d<=days; d++){
       const cs=citasOfDay(calY,calM,d);
       const chips=cs.slice(0,4).map(c=>'<span class="cal-chip" title="'+esc(c.nombre)+'">'+initials(c.nombre)+'</span>').join('');
       const more=cs.length>4?'<span class="cal-more">+'+(cs.length-4)+'</span>':'';
-      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'"><span class="cal-n">'+d+'</span><div class="cal-chips">'+chips+more+'</div></div>';
+      const dstr=calY+'-'+p2(calM+1)+'-'+p2(d);
+      const dow=new Date(calY,calM,d).getDay();
+      const blocked=(disp.bloqueados||[]).indexOf(dstr)!==-1;
+      const works=disp.dias.indexOf(dow)!==-1 && !blocked;
+      let style='', tag='';
+      if(blocked){ style='background:#faecec'; tag='<span style="font-size:.6rem;color:#b55;display:block;line-height:1.1">cerrado</span>'; }
+      else if(!works){ style='opacity:.4'; }
+      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'" style="'+style+'"><span class="cal-n">'+d+'</span>'+tag+'<div class="cal-chips">'+chips+more+'</div></div>';
     }
     $('calGrid').innerHTML=html;
     $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach(c=>c.addEventListener('click',()=>showDay(+c.getAttribute('data-d'))));

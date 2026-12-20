@@ -1007,6 +1007,7 @@
         const reference = 'BORDA-' + Date.now() + '-' + Math.floor(Math.random()*1000);
         wompiBtn.disabled = true; wompiBtn.textContent = 'Generando pago…';
         await saveReserva({ referencia: reference, nombre: nameEl.value.trim(), whatsapp: waEl.value.replace(/\D/g,''), email: emailEl.value.trim(), servicio: servicioActual(), monto: pesos, moneda: 'COP', pasarela: 'wompi' });
+        try { localStorage.setItem('borda_ref', reference); } catch(e){}
         let signature;
         try {
           const r = await fetch(SIGN_ENDPOINT + '?amount=' + amountInCents + '&reference=' + reference + '&currency=COP');
@@ -1068,8 +1069,7 @@
           onApprove: function(data, actions){
             return actions.order.capture().then(async function(){
               try { await fetch('/api/paypal-confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ referencia: ppReference, orderID: data.orderID }) }); } catch(e){}
-              const msg = encodeURIComponent('Hola, acabo de hacer mi reserva por PayPal. Mi nombre es ' + nameEl.value.trim() + ' y quiero coordinar la fecha de mi cita.');
-              window.location.href = 'https://wa.me/' + WA_NUMBER + '?text=' + msg;
+              if (window.CitaBorda) CitaBorda.open({ mode:'live', referencia: ppReference });
             });
           }
         }).render('#paypal-container');
@@ -1135,5 +1135,23 @@
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 </script>
 <script src="i18n.js"></script>
+<script src="cita.js"></script>
+<script>
+  // Dispara el cuestionario de agenda tras el pago (Wompi vuelve con ?reserva=ok)
+  // o en modo demo para previsualizar (?cita-demo=1).
+  (function(){
+    const p = new URLSearchParams(location.search);
+    function clean(){ history.replaceState(null,'',location.pathname); }
+    if (p.get('cita-demo')==='1'){ window.addEventListener('load',()=>{ if(window.CitaBorda) CitaBorda.open({mode:'demo'}); }); return; }
+    if (p.get('reserva')==='ok'){
+      window.addEventListener('load',()=>{
+        let ref=null; try{ ref=localStorage.getItem('borda_ref'); }catch(e){}
+        if(window.CitaBorda) CitaBorda.open({mode:'live', referencia: ref});
+        try{ localStorage.removeItem('borda_ref'); }catch(e){}
+        clean();
+      });
+    }
+  })();
+</script>
 </body>
 </html>

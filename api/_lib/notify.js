@@ -55,4 +55,40 @@ async function sendReservaEmails(reserva){
   } catch (e) { /* no bloquear el flujo de pago */ }
 }
 
-module.exports = { sendReservaEmails };
+// Correo al cliente cuando el doctor confirma la fecha/hora definitiva de la cita.
+async function sendCitaConfirmada(reserva){
+  const KEY = process.env.RESEND_API_KEY;
+  const FROM = process.env.FROM_EMAIL;
+  const DOCTOR = process.env.DOCTOR_EMAIL || 'luisfeborda@gmail.com';
+  if (!KEY || !FROM || !reserva || !reserva.email || !reserva.fecha_cita) return;
+
+  let cuando = '';
+  try {
+    cuando = new Date(reserva.fecha_cita).toLocaleString('es-CO', {
+      timeZone: 'America/Bogota', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit'
+    });
+  } catch(e){ cuando = reserva.fecha_cita; }
+
+  const cliente = {
+    from: FROM,
+    to: [reserva.email],
+    subject: 'Tu cita de valoración quedó confirmada — Dr. Luis Felipe Borda',
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;color:#141414;max-width:520px">
+      <h2 style="font-weight:600">¡Tu cita quedó confirmada! 🗓️</h2>
+      <p>Hola ${esc(reserva.nombre)}, el Dr. Borda confirmó la fecha y hora de tu valoración:</p>
+      <p style="font-size:18px;font-weight:600;background:#f2d7dc;color:#141414;padding:12px 16px;border-radius:10px;display:inline-block">${esc(cuando)}</p>
+      <p>Si es una valoración <b>virtual por Google Meet</b>, te enviaremos el enlace de la reunión antes de la cita. Si necesitas reprogramar, escríbenos por WhatsApp al <b>317 401 8719</b>.</p>
+      <p style="color:#999;font-size:13px;margin-top:24px">Dr. Luis Felipe Borda · Ginecología y Laparoscopia · Cali, Colombia</p>
+    </div>`
+  };
+
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(cliente)
+    });
+  } catch (e) { /* no bloquear la confirmación */ }
+}
+
+module.exports = { sendReservaEmails, sendCitaConfirmada };
