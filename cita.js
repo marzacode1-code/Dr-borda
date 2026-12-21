@@ -66,7 +66,8 @@
     .cita-head h3{font-family:var(--serif,'Fraunces',serif);font-size:1.35rem;font-weight:500;color:var(--ink,#141414);margin:0}
     .cita-head p{font-size:.86rem;color:var(--ink,#141414);opacity:.8;margin:6px 0 0}
     .cita-body{padding:22px 26px}
-    .cita-note{background:#fff7f9;border:1px solid var(--rose,#f2d7dc);border-radius:12px;padding:11px 14px;font-size:.82rem;color:#7a5560;margin-bottom:18px;line-height:1.4}
+    .cita-note{background:#fff7f9;border:1px solid var(--rose,#f2d7dc);border-radius:12px;padding:11px 14px;font-size:.82rem;color:#7a5560;margin-bottom:14px;line-height:1.4}
+    .cita-tophint{font-size:.92rem;font-weight:600;color:var(--ink,#141414);margin:0 0 14px}
     .cita-day{margin-bottom:16px}
     .cita-day h4{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#6b6b6b);margin:0 0 8px}
     .cita-slots{display:flex;flex-wrap:wrap;gap:8px}
@@ -118,7 +119,7 @@
   function updateFoot(){
     const c=document.getElementById('cita-count'), btn=document.getElementById('cita-send');
     if(!c) return;
-    c.textContent = selected.length? ('Elegiste '+selected.length+' de '+MAX_SEL+' opciones') : 'Elige 1 a '+MAX_SEL+' horarios que te queden fáciles';
+    c.textContent = selected.length? ('Elegiste '+selected.length+' de '+MAX_SEL+' opciones') : 'Aún no has elegido horarios';
     btn.disabled = selected.length===0;
   }
 
@@ -153,7 +154,7 @@
       ov=document.createElement('div'); ov.id='cita-ov'; ov.className='cita-ov';
       ov.innerHTML='<div class="cita-box">'+
         '<div class="cita-head"><h3>Agenda tu valoración por Meet</h3><p>Tu pago fue exitoso. Cuéntanos qué horarios te quedan fáciles.</p></div>'+
-        '<div class="cita-body"><div class="cita-note">⚠️ Esto es una <b>preferencia</b>. El doctor confirmará la fecha y hora definitiva según su agenda y te la enviará por correo.</div><div id="cita-list"></div></div>'+
+        '<div class="cita-body"><div class="cita-note">⚠️ Esto es una <b>preferencia</b>. El doctor confirmará la fecha y hora definitiva según su agenda y te la enviará por correo.</div><p class="cita-tophint">👇 Elige 1 a 3 horarios que te queden fáciles.</p><div id="cita-list"></div></div>'+
         '<div class="cita-foot"><div class="cita-count" id="cita-count"></div><button class="cita-send" id="cita-send" disabled>Enviar mis preferencias</button></div>'+
         '</div>';
       document.body.appendChild(ov);
