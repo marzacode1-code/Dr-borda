@@ -6,7 +6,10 @@
 //   SUPABASE_URL, SUPABASE_SERVICE_KEY
 
 const OFF = 5 * 3600 * 1000; // Colombia UTC-5 (sin horario de verano)
-const DEF = { dias:[1,2,3,4,5], inicio:'14:00', fin:'18:00', intervalo:30, ventanaSemanas:4, bloqueados:[] };
+const DEF = { dias:[1,2,3,4,5], inicio:'14:00', fin:'18:00', intervalo:30, ventanaSemanas:4, bloqueados:[], semanas:{} };
+// Lunes (clave de semana 'YYYY-MM-DD') del día dado, en calendario de Colombia (fechas en UTC).
+function weekKeyUTC(day){ const dow=day.getUTCDay(); const mon=new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate()+(dow===0?-6:1-dow))); return mon.getUTCFullYear()+'-'+p(mon.getUTCMonth()+1)+'-'+p(mon.getUTCDate()); }
+function effDiasFor(disp,day){ const k=weekKeyUTC(day); return (disp.semanas&&disp.semanas[k])?disp.semanas[k]:(disp.dias||[]); }
 const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const p = n => String(n).padStart(2,'0');
@@ -52,7 +55,7 @@ module.exports = async function handler(req, res){
   for (let i = 0; i < total; i++){
     const day = new Date(Date.UTC(y, mo, da + i));
     const dow = day.getUTCDay();
-    if (disp.dias.indexOf(dow) === -1) continue;
+    if (effDiasFor(disp, day).indexOf(dow) === -1) continue;
     const dstr = day.getUTCFullYear()+'-'+p(day.getUTCMonth()+1)+'-'+p(day.getUTCDate());
     if (blocked.indexOf(dstr) !== -1) continue;
     const slots = [];

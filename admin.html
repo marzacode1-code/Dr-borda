@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <style>
   :root{
     --rose:#f2d7dc; --rose-deep:#c98a98; --ink:#141414; --ink-soft:#5a5a5a;
@@ -237,7 +237,13 @@
     <div class="nr-head"><h3>Disponibilidad para valoraciones</h3><button id="dispClose" aria-label="Cerrar">×</button></div>
     <form id="dispForm" class="nr-form">
       <div class="nr-field full"><label>Días que atiende</label>
+        <div id="dispWeekNav" style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
+          <button type="button" id="dispWeekPrev" class="cal-btn" style="padding:6px 13px;font-size:1rem">◀</button>
+          <div id="dispWeekLabel" style="flex:1;text-align:center;font-weight:600;font-size:.9rem;color:var(--ink)">—</div>
+          <button type="button" id="dispWeekNext" class="cal-btn" style="padding:6px 13px;font-size:1rem">▶</button>
+        </div>
         <div id="dispDias" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"></div>
+        <div id="dispWeekHint" style="font-size:.78rem;color:var(--ink-soft);margin-top:9px;line-height:1.4"></div>
       </div>
       <div class="nr-field"><label>Desde</label><input id="disp-inicio" type="time" value="14:00"></div>
       <div class="nr-field"><label>Hasta</label><input id="disp-fin" type="time" value="18:00"></div>
@@ -285,7 +291,7 @@
   function toast(){ const s=$('saved'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),1400); }
 
   // ---- Disponibilidad + confirmación de cita ----
-  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[]};
+  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[],semanas:{}};
   let disp=Object.assign({},DEF_DISP), dispState=Object.assign({},DEF_DISP);
   const DOWn=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   const MESn=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -294,13 +300,36 @@
   function toastMsg(t){ const s=$('saved'); const old=s.getAttribute('data-def')||'Guardado'; s.setAttribute('data-def',old); s.textContent=t; s.classList.add('show'); setTimeout(()=>{s.classList.remove('show'); setTimeout(()=>{s.textContent=old;},300);},2400); }
   async function loadDisp(){ try{ const {data:rows}=await sb.from('config').select('valor').eq('clave','disponibilidad'); if(rows&&rows[0]&&rows[0].valor) disp=Object.assign({},DEF_DISP,rows[0].valor); }catch(e){} }
   function renderBlockList(){ const list=(dispState.bloqueados||[]).slice().sort(); $('dispBlockList').innerHTML=list.length?list.map(dt=>'<span class="cal-chip" style="background:#f3dede;color:#8a4a4a;cursor:pointer" data-b="'+dt+'">'+dt+' ✕</span>').join(''):'<span style="font-size:.8rem;color:var(--ink-soft)">Ninguno</span>'; $('dispBlockList').querySelectorAll('[data-b]').forEach(c=>c.addEventListener('click',()=>{ dispState.bloqueados=(dispState.bloqueados||[]).filter(x=>x!==c.getAttribute('data-b')); renderBlockList(); })); }
+  let dispWeek=null, weekDias=[];
+  function weekStartOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const dw=x.getDay(); x.setDate(x.getDate()+(dw===0?-6:1-dw)); return x; }
+  function weekKeyOf(d){ const w=weekStartOf(d); return w.getFullYear()+'-'+p2(w.getMonth()+1)+'-'+p2(w.getDate()); }
+  function weekRangeLabel(mon){ const sun=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6); return mon.getDate()+' '+MESn[mon.getMonth()]+' – '+sun.getDate()+' '+MESn[sun.getMonth()]; }
+  function effDiasFor(dp,dt){ const k=weekKeyOf(dt); return (dp.semanas&&dp.semanas[k])?dp.semanas[k]:(dp.dias||[]); }
+  function pruneWeeks(){ if(!dispState.semanas) return; const cur=weekKeyOf(new Date()); Object.keys(dispState.semanas).forEach(k=>{ if(k<cur) delete dispState.semanas[k]; }); }
   function renderDispModal(){
-    dispState=Object.assign({},DEF_DISP,disp); dispState.dias=(disp.dias||[]).slice(); dispState.bloqueados=(disp.bloqueados||[]).slice();
-    $('dispDias').innerHTML=[1,2,3,4,5,6,0].map(i=>{ const on=dispState.dias.indexOf(i)!==-1; return '<button type="button" class="cal-btn disp-day" data-d="'+i+'" style="'+(on?'background:var(--rose-deep);color:#141414':'')+'">'+DOWn[i]+'</button>'; }).join('');
+    dispState=Object.assign({},DEF_DISP,disp); dispState.dias=(disp.dias||[]).slice(); dispState.bloqueados=(disp.bloqueados||[]).slice(); dispState.semanas=Object.assign({},disp.semanas||{}); pruneWeeks();
+    dispWeek=weekStartOf(new Date());
     $('disp-inicio').value=dispState.inicio; $('disp-fin').value=dispState.fin; $('disp-meet').value=dispState.meetLink||''; renderBlockList();
-    $('dispDias').querySelectorAll('.disp-day').forEach(b=>b.addEventListener('click',()=>{ const d=+b.getAttribute('data-d'); const i=dispState.dias.indexOf(d); if(i===-1) dispState.dias.push(d); else dispState.dias.splice(i,1); const on=dispState.dias.indexOf(d)!==-1; b.style.background=on?'var(--rose-deep)':''; b.style.color=on?'#141414':''; }));
+    loadWeek();
+  }
+  function loadWeek(){
+    const k=weekKeyOf(dispWeek);
+    weekDias=(dispState.semanas[k]?dispState.semanas[k].slice():(dispState.dias||[]).slice());
+    $('dispWeekLabel').textContent='Semana '+weekRangeLabel(dispWeek);
+    renderDayToggles(); refreshWeekHint();
+  }
+  function renderDayToggles(){
+    $('dispDias').innerHTML=[1,2,3,4,5,6,0].map(i=>{ const on=weekDias.indexOf(i)!==-1; return '<button type="button" class="cal-btn disp-day" data-d="'+i+'" style="'+(on?'background:var(--rose-deep);color:#141414':'')+'">'+DOWn[i]+'</button>'; }).join('');
+    $('dispDias').querySelectorAll('.disp-day').forEach(b=>b.addEventListener('click',()=>{ const d=+b.getAttribute('data-d'); const i=weekDias.indexOf(d); if(i===-1)weekDias.push(d); else weekDias.splice(i,1); const on=weekDias.indexOf(d)!==-1; b.style.background=on?'var(--rose-deep)':''; b.style.color=on?'#141414':''; dispState.semanas[weekKeyOf(dispWeek)]=weekDias.slice(); refreshWeekHint(); }));
+  }
+  function refreshWeekHint(){
+    const k=weekKeyOf(dispWeek), custom=!!dispState.semanas[k];
+    $('dispWeekHint').innerHTML=custom?'✏️ Semana personalizada · <a href="#" id="dispWeekReset" style="color:var(--rose-deep);font-weight:600;text-decoration:none">usar patrón por defecto</a>':'Estás viendo el patrón por defecto. Cambia los días para programar <b>solo esta semana</b>.';
+    const rb=$('dispWeekReset'); if(rb) rb.addEventListener('click',e=>{ e.preventDefault(); delete dispState.semanas[weekKeyOf(dispWeek)]; loadWeek(); });
   }
   $('btnDisp').addEventListener('click',()=>{ renderDispModal(); $('dispOverlay').classList.add('open'); });
+  $('dispWeekPrev').addEventListener('click',()=>{ const cur=weekStartOf(new Date()); const prev=new Date(dispWeek.getFullYear(),dispWeek.getMonth(),dispWeek.getDate()-7); if(prev<cur) return; dispWeek=prev; loadWeek(); });
+  $('dispWeekNext').addEventListener('click',()=>{ const cur=weekStartOf(new Date()); const max=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+7*26); const nxt=new Date(dispWeek.getFullYear(),dispWeek.getMonth(),dispWeek.getDate()+7); if(nxt>max) return; dispWeek=nxt; loadWeek(); });
   $('dispClose').addEventListener('click',()=>$('dispOverlay').classList.remove('open'));
   $('dispCancel').addEventListener('click',()=>$('dispOverlay').classList.remove('open'));
   $('dispOverlay').addEventListener('click',e=>{ if(e.target===$('dispOverlay')) $('dispOverlay').classList.remove('open'); });
@@ -408,7 +437,7 @@
       const dstr=calY+'-'+p2(calM+1)+'-'+p2(d);
       const dow=new Date(calY,calM,d).getDay();
       const blocked=(disp.bloqueados||[]).indexOf(dstr)!==-1;
-      const works=(disp.dias||[]).indexOf(dow)!==-1 && !blocked;
+      const works=effDiasFor(disp,new Date(calY,calM,d)).indexOf(dow)!==-1 && !blocked;
       let style='', tag='';
       if(blocked){ style='background:#faecec'; tag='<span style="font-size:.6rem;color:#b55;display:block;line-height:1.1">cerrado</span>'; }
       else if(!works){ style='opacity:.4'; }
@@ -444,7 +473,17 @@
   function fname(ext){ const d=new Date(),p=(x)=>String(x).padStart(2,'0'); return 'reservas-dr-borda-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext; }
   function exportExcel(){
     const aoa=buildAoa();
-    if(window.XLSX){ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:18},{wch:20},{wch:14},{wch:24},{wch:26},{wch:12},{wch:8},{wch:10},{wch:14},{wch:14},{wch:8},{wch:12}]; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Reservas'); XLSX.writeFile(wb,fname('xlsx')); return; }
+    if(window.XLSX){
+      const ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:20},{wch:22},{wch:14},{wch:26},{wch:30},{wch:12},{wch:9},{wch:11},{wch:15},{wch:14},{wch:8},{wch:13}];
+      ws['!rows']=[{hpt:26}];
+      const rng=XLSX.utils.decode_range(ws['!ref']);
+      const thin={style:'thin',color:{rgb:'E7CED5'}}, bd={top:thin,bottom:thin,left:thin,right:thin}, cen=[2,6,7,8,9,10,11];
+      for(let C=rng.s.c;C<=rng.e.c;C++){ const a=XLSX.utils.encode_cell({r:0,c:C}); if(!ws[a])continue; ws[a].s={font:{bold:true,sz:11,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'C98A98'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:bd}; }
+      for(let R=1;R<=rng.e.r;R++){ const zeb=R%2===0; for(let C=rng.s.c;C<=rng.e.c;C++){ const a=XLSX.utils.encode_cell({r:R,c:C}); if(!ws[a])ws[a]={t:'s',v:''}; const h=C===5?'right':(cen.includes(C)?'center':'left'); const st={font:{sz:10,color:{rgb:'2B2B2B'}},fill:{fgColor:{rgb:zeb?'FBF1F3':'FFFFFF'}},alignment:{horizontal:h,vertical:'center'},border:bd}; if(C===5)ws[a].z='#,##0'; if(C===8){ const v=String(ws[a].v||'').toLowerCase(); if(v==='pagado')st.font={sz:10,bold:true,color:{rgb:'1F8A4D'}}; else if(v==='pendiente')st.font={sz:10,bold:true,color:{rgb:'B8860B'}}; } ws[a].s=st; } }
+      ws['!autofilter']={ref:ws['!ref']};
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Reservas'); XLSX.writeFile(wb,fname('xlsx')); return;
+    }
     const csv=aoa.map(row=>row.map(c=>{ const s=String(c==null?'':c); return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(';')).join('\n');
     const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname('csv'); a.click();
