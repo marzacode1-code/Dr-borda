@@ -289,7 +289,7 @@
 
   // ---- Disponibilidad (días/horas que atiende el doctor) ----
   const DKEY='demo_disp_borda';
-  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[],semanas:{}};
+  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[],semanas:{},extras:[]};
   function getDisp(){ try{const r=localStorage.getItem(DKEY); if(r) return Object.assign({},DEF_DISP,JSON.parse(r));}catch(e){} return Object.assign({},DEF_DISP); }
   function setDisp(d){ try{localStorage.setItem(DKEY,JSON.stringify(d));}catch(e){} }
   function toastMsg(t){ const s=$('saved'); const old=s.getAttribute('data-def')||'Guardado'; s.setAttribute('data-def',old); s.textContent=t; s.classList.add('show'); setTimeout(()=>{s.classList.remove('show'); setTimeout(()=>{s.textContent=old;},300);},2400); }
@@ -412,22 +412,48 @@
     let html=['D','L','M','M','J','V','S'].map(d=>'<div class="cal-dow">'+d+'</div>').join('');
     for(let i=0;i<first;i++) html+='<div class="cal-cell empty"></div>';
     const disp=getDisp();
+    const today=new Date(); today.setHours(0,0,0,0);
     for(let d=1; d<=days; d++){
+      const dObj=new Date(calY,calM,d);
       const cs=citasOfDay(calY,calM,d);
       const chips=cs.slice(0,4).map(c=>'<span class="cal-chip" title="'+esc(c.nombre)+'">'+initials(c.nombre)+'</span>').join('');
       const more=cs.length>4?'<span class="cal-more">+'+(cs.length-4)+'</span>':'';
       const dstr=calY+'-'+p2(calM+1)+'-'+p2(d);
-      const dow=new Date(calY,calM,d).getDay();
-      const blocked=(disp.bloqueados||[]).indexOf(dstr)!==-1;
-      const works=effDiasFor(disp,new Date(calY,calM,d)).indexOf(dow)!==-1 && !blocked;
-      let style='', tag='';
-      if(blocked){ style='background:#faecec'; tag='<span style="font-size:.6rem;color:#b55;display:block;line-height:1.1">cerrado</span>'; }
-      else if(!works){ style='opacity:.4'; }
-      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'" style="'+style+'"><span class="cal-n">'+d+'</span>'+tag+'<div class="cal-chips">'+chips+more+'</div></div>';
+      const dow=dObj.getDay();
+      const past=dObj<today;
+      const works=dayWorks(disp,dObj,dstr);
+      let style='cursor:pointer', tag='';
+      if(past){ style='opacity:.35'; }
+      else if(!works){ style+=';background:#fbeaea;border-color:#f0cccc'; tag='<span style="font-size:.58rem;color:#c0392b;font-weight:600;display:block;line-height:1.1;margin-top:1px">✕ cerrado</span>'; }
+      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'"'+(past?' data-past="1"':'')+' style="'+style+'"><span class="cal-n">'+d+'</span>'+tag+'<div class="cal-chips">'+chips+more+'</div></div>';
     }
     $('calGrid').innerHTML=html;
-    $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach(c=>c.addEventListener('click',()=>showDay(+c.getAttribute('data-d'))));
-    $('calDay').innerHTML='';
+    $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach(c=>c.addEventListener('click',()=>onCalDayClick(+c.getAttribute('data-d'), c.getAttribute('data-past')==='1')));
+    $('calDay').innerHTML='<p style="font-size:.8rem;color:var(--ink-soft);margin:6px 0 0">Toca un día para <b>abrirlo o cerrarlo</b>. Los días con citas muestran los pacientes.</p>';
+  }
+  function dayWorks(disp,dObj,dstr){
+    if((disp.bloqueados||[]).indexOf(dstr)!==-1) return false;          // cerrado explícito
+    if((disp.extras||[]).indexOf(dstr)!==-1) return true;              // abierto explícito
+    return effDiasFor(disp,dObj).indexOf(dObj.getDay())!==-1;          // patrón de la semana
+  }
+  function onCalDayClick(d, past){
+    if(past) return;
+    if(citasOfDay(calY,calM,d).length){ showDay(d); return; }          // día con citas: ver detalle
+    toggleWorkDay(d);
+  }
+  function toggleWorkDay(d){
+    const disp=getDisp(); disp.extras=disp.extras||[]; disp.bloqueados=disp.bloqueados||[];
+    const dObj=new Date(calY,calM,d), dstr=calY+'-'+p2(calM+1)+'-'+p2(d), dow=dObj.getDay();
+    if(dayWorks(disp,dObj,dstr)){
+      disp.extras=disp.extras.filter(x=>x!==dstr);
+      if(disp.bloqueados.indexOf(dstr)===-1) disp.bloqueados.push(dstr);
+      toastMsg('🔴 '+d+' '+MESn[calM]+' cerrado · no atiende');
+    } else {
+      disp.bloqueados=disp.bloqueados.filter(x=>x!==dstr);
+      if(effDiasFor(disp,dObj).indexOf(dow)===-1 && disp.extras.indexOf(dstr)===-1) disp.extras.push(dstr);
+      toastMsg('🟢 '+d+' '+MESn[calM]+' abierto · atiende');
+    }
+    setDisp(disp); renderCal();
   }
   function showDay(d){
     const cs=citasOfDay(calY,calM,d).sort((a,b)=>new Date(a.fecha_cita)-new Date(b.fecha_cita));

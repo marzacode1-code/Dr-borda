@@ -291,7 +291,7 @@
   function toast(){ const s=$('saved'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),1400); }
 
   // ---- Disponibilidad + confirmación de cita ----
-  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[],semanas:{}};
+  const DEF_DISP={dias:[1,2,3,4,5],inicio:'14:00',fin:'18:00',intervalo:30,ventanaSemanas:4,bloqueados:[],semanas:{},extras:[]};
   let disp=Object.assign({},DEF_DISP), dispState=Object.assign({},DEF_DISP);
   const DOWn=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   const MESn=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -430,22 +430,34 @@
     const days=new Date(calY,calM+1,0).getDate();
     let html=['D','L','M','M','J','V','S'].map(d=>'<div class="cal-dow">'+d+'</div>').join('');
     for(let i=0;i<first;i++) html+='<div class="cal-cell empty"></div>';
+    const today=new Date(); today.setHours(0,0,0,0);
     for(let d=1; d<=days; d++){
+      const dObj=new Date(calY,calM,d);
       const cs=citasOfDay(calY,calM,d);
       const chips=cs.slice(0,4).map(c=>'<span class="cal-chip" title="'+esc(c.nombre)+'">'+initials(c.nombre)+'</span>').join('');
       const more=cs.length>4?'<span class="cal-more">+'+(cs.length-4)+'</span>':'';
       const dstr=calY+'-'+p2(calM+1)+'-'+p2(d);
-      const dow=new Date(calY,calM,d).getDay();
-      const blocked=(disp.bloqueados||[]).indexOf(dstr)!==-1;
-      const works=effDiasFor(disp,new Date(calY,calM,d)).indexOf(dow)!==-1 && !blocked;
-      let style='', tag='';
-      if(blocked){ style='background:#faecec'; tag='<span style="font-size:.6rem;color:#b55;display:block;line-height:1.1">cerrado</span>'; }
-      else if(!works){ style='opacity:.4'; }
-      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'" style="'+style+'"><span class="cal-n">'+d+'</span>'+tag+'<div class="cal-chips">'+chips+more+'</div></div>';
+      const past=dObj<today;
+      const works=dayWorks(disp,dObj,dstr);
+      let style='cursor:pointer', tag='';
+      if(past){ style='opacity:.35'; }
+      else if(!works){ style+=';background:#fbeaea;border-color:#f0cccc'; tag='<span style="font-size:.58rem;color:#c0392b;font-weight:600;display:block;line-height:1.1;margin-top:1px">✕ cerrado</span>'; }
+      html+='<div class="cal-cell'+(cs.length?' has':'')+'" data-d="'+d+'"'+(past?' data-past="1"':'')+' style="'+style+'"><span class="cal-n">'+d+'</span>'+tag+'<div class="cal-chips">'+chips+more+'</div></div>';
     }
     $('calGrid').innerHTML=html;
-    $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach(c=>c.addEventListener('click',()=>showDay(+c.getAttribute('data-d'))));
-    $('calDay').innerHTML='';
+    $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach(c=>c.addEventListener('click',()=>onCalDayClick(+c.getAttribute('data-d'), c.getAttribute('data-past')==='1')));
+    $('calDay').innerHTML='<p style="font-size:.8rem;color:var(--ink-soft);margin:6px 0 0">Toca un día para <b>abrirlo o cerrarlo</b>. Los días con citas muestran los pacientes.</p>';
+  }
+  function dayWorks(dp,dObj,dstr){ if((dp.bloqueados||[]).indexOf(dstr)!==-1) return false; if((dp.extras||[]).indexOf(dstr)!==-1) return true; return effDiasFor(dp,dObj).indexOf(dObj.getDay())!==-1; }
+  function onCalDayClick(d,past){ if(past) return; if(citasOfDay(calY,calM,d).length){ showDay(d); return; } toggleWorkDay(d); }
+  async function toggleWorkDay(d){
+    disp.extras=disp.extras||[]; disp.bloqueados=disp.bloqueados||[];
+    const dObj=new Date(calY,calM,d), dstr=calY+'-'+p2(calM+1)+'-'+p2(d), dow=dObj.getDay(); let msg;
+    if(dayWorks(disp,dObj,dstr)){ disp.extras=disp.extras.filter(x=>x!==dstr); if(disp.bloqueados.indexOf(dstr)===-1) disp.bloqueados.push(dstr); msg='🔴 '+d+' '+MESn[calM]+' cerrado · no atiende'; }
+    else { disp.bloqueados=disp.bloqueados.filter(x=>x!==dstr); if(effDiasFor(disp,dObj).indexOf(dow)===-1 && disp.extras.indexOf(dstr)===-1) disp.extras.push(dstr); msg='🟢 '+d+' '+MESn[calM]+' abierto · atiende'; }
+    renderCal();
+    try{ const { error } = await sb.from('config').upsert({clave:'disponibilidad', valor:Object.assign({},DEF_DISP,disp), updated_at:new Date().toISOString()}); if(error){ toastMsg('No se pudo guardar'); return; } }catch(e){ toastMsg('No se pudo guardar'); return; }
+    toastMsg(msg);
   }
   function showDay(d){
     const cs=citasOfDay(calY,calM,d).sort((a,b)=>new Date(a.fecha_cita)-new Date(b.fecha_cita));

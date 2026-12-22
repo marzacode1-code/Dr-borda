@@ -6,7 +6,7 @@
 (function(){
   const DISP_KEY = 'demo_disp_borda';       // config de disponibilidad (demo)
   const RES_KEY  = 'demo_reservas_borda_v2'; // reservas (demo, igual que admin-demo)
-  const DEFAULT_DISP = { dias:[1,2,3,4,5], inicio:'14:00', fin:'18:00', intervalo:30, ventanaSemanas:4, semanas:{} };
+  const DEFAULT_DISP = { dias:[1,2,3,4,5], inicio:'14:00', fin:'18:00', intervalo:30, ventanaSemanas:4, semanas:{}, extras:[] };
   function weekStartOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const dw=x.getDay(); x.setDate(x.getDate()+(dw===0?-6:1-dw)); return x; }
   function weekKeyOf(d){ const w=weekStartOf(d); return w.getFullYear()+'-'+pad(w.getMonth()+1)+'-'+pad(w.getDate()); }
   function effDiasFor(disp,dt){ const k=weekKeyOf(dt); return (disp.semanas&&disp.semanas[k])?disp.semanas[k]:(disp.dias||[]); }
@@ -40,9 +40,10 @@
     const blocked=(disp.bloqueados||[]);
     for(let i=0;i<total;i++){
       const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
-      if(effDiasFor(disp,day).indexOf(day.getDay())===-1) continue;
       const dayStr=day.getFullYear()+'-'+pad(day.getMonth()+1)+'-'+pad(day.getDate());
-      if(blocked.indexOf(dayStr)!==-1) continue;   // día bloqueado por el doctor
+      if(blocked.indexOf(dayStr)!==-1) continue;                 // día cerrado explícito
+      const esExtra=(disp.extras||[]).indexOf(dayStr)!==-1;      // día abierto explícito
+      if(effDiasFor(disp,day).indexOf(day.getDay())===-1 && !esExtra) continue;
       const slots=[];
       for(let m=ini;m+step<=fin;m+=step){
         const d=new Date(day.getFullYear(),day.getMonth(),day.getDate(),Math.floor(m/60),m%60);
