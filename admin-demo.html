@@ -378,7 +378,7 @@
           prefs.map(k=>'<span class="pref-chip" data-k="'+k+'" style="display:inline-block;background:var(--rose);color:#141414;border-radius:100px;padding:3px 9px;font-size:.72rem;margin:0 4px 4px 0;cursor:pointer">'+prefLabel(k)+'</span>').join('')+'</div>';
       }
       let actionHtml = wa?'<a class="wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'';
-      if(r.estado_pago==='pagado' && !r.confirmada){ actionHtml+='<button type="button" class="cal-btn btn-confirm" style="background:#1f8a4d;color:#fff;margin-top:6px;display:block;width:100%">✓ Confirmar y avisar</button>'; }
+      if(r.estado_pago==='pagado' && !r.confirmada){ actionHtml+='<button type="button" class="btn-confirm" style="display:inline-flex;align-items:center;gap:6px;background:#1f8a4d;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;margin-top:6px">✓ Confirmar</button>'; }
       else if(r.confirmada){ actionHtml+='<span style="display:block;margin-top:6px;font-size:.72rem;color:#1f8a4d;font-weight:600">✓ Avisado por correo</span>'; }
       tr.innerHTML='<td>'+fmtDate(r.created_at)+'</td>'+
         '<td class="pac"><strong>'+esc(r.nombre)+'</strong><span>'+esc(r.whatsapp)+'</span><span>'+esc(r.email)+'</span></td>'+
