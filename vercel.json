@@ -7,6 +7,9 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin-demo.html" }
+  ],
   "crons": [
     { "path": "/api/recordatorios", "schedule": "0 13 * * *" }
   ]
